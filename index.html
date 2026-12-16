@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ANU - game kartu bareng teman</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -17,11 +17,15 @@
   --bg1:#a81c14;
   --bg2:#3b0806;
 }
-*{box-sizing:border-box;margin:0;user-select:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+}
 body{
   font-family:'Fredoka',system-ui,sans-serif;
   background:radial-gradient(circle at 50% 44%,var(--bg1) 0%,var(--bg2) 68%,#120404 100%);
-  color:#fff;height:100vh;overflow:hidden;
+  color:#fff;
   display:flex;flex-direction:column;justify-content:space-between;
   transition:background .45s ease;
 }
@@ -42,23 +46,24 @@ body{
 
 /* LOBBY */
 .lobby{
-  position:relative;z-index:10;margin:auto;width:min(92%,400px);
-  background:rgba(20,8,10,.8);backdrop-filter:blur(12px);
+  position:relative;z-index:10;margin:auto;width:min(90%,400px);
+  background:rgba(20,8,10,.82);backdrop-filter:blur(12px);
   border:3px solid rgba(255,215,90,.4);border-radius:26px;
-  padding:28px 22px;text-align:center;
+  padding:24px 20px;text-align:center;
   box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(255,180,50,.15);
 }
 .anu-emblem{
-  display:inline-block;font-size:66px;font-weight:700;letter-spacing:2px;line-height:1;
+  display:inline-block;font-size:62px;font-weight:700;letter-spacing:2px;line-height:1;
   color:#ffe033;-webkit-text-stroke:3px #1a0800;
   text-shadow:0 5px 0 #b82514,0 10px 22px rgba(0,0,0,.75);
   transform:rotate(-7deg);margin-bottom:6px;
 }
-.sub{font-size:14px;color:#ffdca8;margin-bottom:18px}
+.sub{font-size:14px;color:#ffdca8;margin-bottom:16px}
 .lobby input{
-  width:100%;font:inherit;font-size:17px;text-align:center;
+  width:100%;font:inherit;font-size:16px;text-align:center;
   border:2px solid rgba(255,255,255,.25);border-radius:14px;
-  background:rgba(0,0,0,.45);color:#fff;padding:12px 16px;margin-bottom:10px;outline:none;
+  background:rgba(0,0,0,.45);color:#fff;padding:11px 14px;margin-bottom:10px;outline:none;
+  user-select:text;-webkit-user-select:text;
 }
 .lobby input:focus{border-color:#ffe033;box-shadow:0 0 0 3px rgba(255,224,51,.25)}
 .btn{
@@ -73,8 +78,8 @@ body{
 .btn.full{width:100%}
 .btn.sec{background:linear-gradient(180deg,#4ea8ff,#1669d6);color:#fff;box-shadow:0 4px 0 #0b397a}
 .btn.red{background:linear-gradient(180deg,#ff6b6b,#dc2626);color:#fff;box-shadow:0 4px 0 #7f1d1d}
-.btn.sm{font-size:13px;padding:7px 14px;border-radius:10px}
-.divider{display:flex;align-items:center;gap:10px;margin:13px 0;color:#e5b89b;font-size:12px}
+.btn.sm{font-size:13px;padding:7px 13px;border-radius:10px}
+.divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#e5b89b;font-size:12px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
 .wait-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
 .wait-chip{
@@ -84,29 +89,29 @@ body{
 
 /* TOP HUD */
 .hud{
-  position:relative;z-index:25;width:100%;padding:8px 14px 0;
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  position:relative;z-index:25;width:100%;padding:8px 12px 0;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none;
 }
-.hud-group{display:flex;align-items:center;gap:6px}
+.hud-group{display:flex;align-items:center;gap:5px}
 .pill{
   background:rgba(0,0,0,.48);backdrop-filter:blur(6px);
   border:1.5px solid rgba(255,255,255,.24);border-radius:999px;
-  padding:5px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px;
 }
-.pill b{color:#ffe033;letter-spacing:1.5px}
+.pill b{color:#ffe033;letter-spacing:1.2px}
 .icon-btn{
   background:rgba(0,0,0,.48);border:1.5px solid rgba(255,255,255,.24);
-  color:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;
+  color:#fff;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;
 }
 .icon-btn:hover{background:rgba(255,255,255,.2)}
 
 /* 3D ARENA & GLOSSY TABLE */
 .stage{
   position:relative;flex:1;width:100%;max-width:1040px;margin:0 auto;
-  display:flex;align-items:center;justify-content:center;z-index:2;
+  display:flex;align-items:center;justify-content:center;z-index:2;min-height:0;
 }
 .table-wrap{
-  position:relative;width:min(88vw,680px);height:min(54vh,395px);
+  position:relative;width:min(88vw,680px);height:min(48dvh,390px);
   display:flex;align-items:center;justify-content:center;
 }
 .table-3d{
@@ -140,7 +145,7 @@ body{
 
 /* CENTER DRAW DECK & DISCARD PILE */
 .center-zone{
-  position:relative;z-index:12;width:250px;height:155px;
+  position:relative;z-index:12;width:240px;height:150px;
   display:flex;align-items:center;justify-content:center;
 }
 .draw-pile{
@@ -177,14 +182,14 @@ body{
   display:none;flex-direction:column;align-items:center;justify-content:center;
 }
 .pie-3d{
-  width:215px;height:195px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.78));
+  width:210px;height:190px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.78));
   animation:piePop .24s cubic-bezier(.2,1.2,.4,1);
 }
 @keyframes piePop{from{transform:scale(.3) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .pie-slice{cursor:pointer;transition:transform .15s ease,filter .15s ease;transform-origin:110px 95px}
 .pie-slice:hover{transform:translateY(-8px) scale(1.05);filter:brightness(1.14)}
 
-/* CHARACTER PORTRAIT CARDS (UNO ONLINE STYLE) */
+/* CHARACTER PORTRAIT CARDS */
 .avatar-card{
   width:78px;background:rgba(15,15,24,.78);
   border:3px solid rgba(255,255,255,.82);border-radius:10px;
@@ -211,7 +216,7 @@ body{
   background:linear-gradient(180deg,#e3f2fd,#bbdefb);border-radius:0 0 7px 7px;overflow:hidden;
 }
 .av-badge{
-  position:absolute;right:-10px;bottom:-6px;
+  position:absolute;right:-9px;bottom:-6px;
   background:#fff;color:#111;font-size:13px;font-weight:700;
   min-width:24px;height:28px;padding:0 5px;border-radius:5px;
   border:2px solid #222;box-shadow:0 3px 6px rgba(0,0,0,.65);
@@ -323,39 +328,40 @@ body{
 /* BOTTOM DOCK: SELF AVATAR + HAND + CORNER ANU LOGO */
 .bottom-dock{
   position:relative;z-index:20;width:100%;max-width:1080px;margin:0 auto;
-  padding:0 14px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+  padding:0 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex:none;
 }
 .my-seat{position:relative;flex:none;margin-bottom:4px}
 .hand-zone{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .status-strip{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin-bottom:4px;
 }
 .turn-pill{
-  padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;
   background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.25);
 }
 .turn-pill.mine{
   background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#241100;
   border-color:#fff;box-shadow:0 0 18px rgba(255,224,51,.75);
 }
-.msg-txt{font-size:12px;color:#fff3d6;text-shadow:0 1px 3px #000}
+.msg-txt{font-size:11px;color:#fff3d6;text-shadow:0 1px 3px #000}
 
 .my-hand{
   display:flex;justify-content:center;align-items:flex-end;
-  padding:18px 10px 2px;max-width:100%;
+  padding:16px 6px 2px;width:100%;
 }
 button.u-card{
-  cursor:pointer;margin-left:-14px;
+  cursor:pointer;
   box-shadow:-3px 4px 12px rgba(0,0,0,.58);
   transition:transform .16s cubic-bezier(.2,.9,.3,1),filter .16s,margin .16s;
 }
-button.u-card:first-child{margin-left:0}
+button.u-card:first-child{margin-left:0 !important}
 button.u-card:disabled{filter:brightness(.62) saturate(.8);cursor:not-allowed}
 button.u-card:not(:disabled){
   box-shadow:0 0 0 2.5px #ffe033,0 10px 20px rgba(0,0,0,.68);
 }
 button.u-card:not(:disabled):hover{
-  transform:translateY(-26px) scale(1.09) rotate(0deg) !important;
+  transform:translateY(-24px) scale(1.08) rotate(0deg) !important;
   z-index:30;margin-right:10px;
 }
 
@@ -384,14 +390,15 @@ button.u-card:not(:disabled):hover{
 
 @media(max-width:640px){
   .u-card,.card-back{width:54px;height:82px;border-width:3px;border-radius:9px}
-  .oval-val{font-size:26px}
+  .oval-val{font-size:25px}
   .pip{font-size:11px}
-  button.u-card{margin-left:-16px}
-  .avatar-card{width:60px}
-  .av-pic{height:46px}
+  .avatar-card{width:58px}
+  .av-pic{height:44px}
   .corner-logo{display:none}
-  .table-wrap{width:94vw;height:44vh}
+  .table-wrap{width:92vw;height:42dvh}
   .opp-fan-box{display:none}
+  .seat-left{left:8px}
+  .seat-right{right:8px}
 }
 </style>
 </head>
@@ -401,6 +408,10 @@ button.u-card:not(:disabled):hover{
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
+/* BLOCK PINCH-ZOOM & DOUBLE-TAP ZOOM ON MOBILE */
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
 const ROOT='anu-fathhh-v2/';
 const COL={
   r:{name:'Merah',hex:'#e62e2d',bg1:'#a81c14',bg2:'#3b0806',glow:'rgba(230,46,45,.72)'},
@@ -451,7 +462,7 @@ function wait(t){
   $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:18px 0">${t}</p><button class="btn sec" onclick="location.reload()">Batal</button></div>`;
 }
 
-/* MQTT MULTIPLAYER ENGINE (PRESERVED FROM index_2.html) */
+/* MQTT MULTIPLAYER ENGINE */
 function net(willTopic,will,subs,onMsg,onReady){
   mq=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:10000,will:{topic:willTopic,payload:JSON.stringify(will),qos:1}});
   mq.on('connect',()=>mq.subscribe(subs,{qos:1},e=>{if(!e)onReady()}));
@@ -726,10 +737,17 @@ function render(){
     return `<div class="u-card ${c.c}" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx+1}">${cardInner(c)}</div>`;
   }).join('');
 
+  /* RESPONSIVE CARD OVERLAP SO HAND NEVER OVERFLOWS PHONE SCREEN */
   const hLen=s.hand.length;
+  const isMob=window.innerWidth<=640;
+  const cardW=isMob?54:72;
+  const availW=Math.min(window.innerWidth-(isMob?92:230),760);
+  const stepW=hLen>1?Math.min(cardW-(isMob?16:14),Math.max(16,(availW-cardW)/(hLen-1))):cardW;
+  const ml=Math.round(stepW-cardW);
+
   const handHtml=s.hand.map((c,idx)=>{
-    const ang=hLen>1?(idx-(hLen-1)/2)*Math.min(3.5,24/hLen):0;
-    return `<button class="u-card ${c.c}" style="transform:rotate(${ang}deg)${c.ok&&s.win===null?' translateY(-12px)':''}" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${cardInner(c)}</button>`;
+    const ang=hLen>1?(idx-(hLen-1)/2)*Math.min(3.2,22/hLen):0;
+    return `<button class="u-card ${c.c}" style="margin-left:${ml}px;transform:rotate(${ang}deg)${c.ok&&s.win===null?' translateY(-12px)':''}" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${cardInner(c)}</button>`;
   }).join('');
 
   const pieStyle=wild!==null&&mine?'display:flex':'display:none';
@@ -740,7 +758,7 @@ function render(){
       <div class="pill">Room: <b>${s.code}</b> <button class="icon-btn" onclick="copyLink(this)" style="padding:2px 8px">Salin</button></div>
     </div>
     <div class="hud-group">
-      ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:16px;padding:4px 8px">${e}</button>`).join('')}
+      ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:15px;padding:3px 7px">${e}</button>`).join('')}
       <button class="icon-btn" onclick="muted=!muted;render()">${muted?'🔇':'🔊'}</button>
     </div>
   </div>
@@ -768,21 +786,17 @@ function render(){
 
         <div id="pick" style="${pieStyle}">
           <svg class="pie-3d" viewBox="0 0 220 200">
-            <!-- Top-Left: Biru (t) -->
             <g class="pie-slice" onclick="choose('t')">
               <path d="M 104 92 L 32 92 L 32 108 A 72 54 0 0 0 104 108 Z" fill="#00838f"/>
               <path d="M 104 92 L 32 92 A 72 54 0 0 1 104 38 Z" fill="#18ffff" stroke="#fff" stroke-width="2"/>
             </g>
-            <!-- Top-Right: Hijau (u) -->
             <g class="pie-slice" onclick="choose('u')">
               <path d="M 116 92 L 116 38 A 72 54 0 0 1 188 92 Z" fill="#2ee64b" stroke="#fff" stroke-width="2"/>
             </g>
-            <!-- Bottom-Right: Kuning (m) -->
             <g class="pie-slice" onclick="choose('m')">
               <path d="M 116 102 L 188 102 L 188 120 A 72 54 0 0 1 116 174 Z" fill="#d48806"/>
               <path d="M 116 102 L 188 102 A 72 54 0 0 1 116 156 Z" fill="#fff200" stroke="#fff" stroke-width="2"/>
             </g>
-            <!-- Bottom-Left: Merah (r) -->
             <g class="pie-slice" onclick="choose('r')">
               <path d="M 104 102 L 104 156 A 72 54 0 0 1 32 102 L 32 120 A 72 54 0 0 0 104 174 Z" fill="#990f0f"/>
               <path d="M 104 102 L 104 156 A 72 54 0 0 1 32 102 Z" fill="#ff2a2a" stroke="#fff" stroke-width="2"/>
@@ -817,6 +831,7 @@ function render(){
   </div>`;
 }
 
+addEventListener('resize',()=>{if(V)render()});
 function skipOff(){G.vuln=null;advance(1);sync()}
 function play(id,c){
   if(!V||V.turn!==V.you||V.win!==null)return;
