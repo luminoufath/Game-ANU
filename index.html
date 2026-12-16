@@ -2,74 +2,456 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>ANU - game kartu bareng teman</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0}
-body{font-family:Fredoka,system-ui,sans-serif;background:#2b2350;color:#fff;min-height:100vh;padding:16px;max-width:620px;margin:auto;text-align:center}
-h1{font-size:56px;margin:12px 0;color:#ffd166}
-input,button{font:inherit;font-size:17px;border:0;border-radius:10px;padding:12px 16px;margin:5px}
-button{background:#ffd166;color:#2b2350;font-weight:700;cursor:pointer}
-button:disabled{opacity:.4}
-input{width:min(100%,280px)}
-.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.p{background:#433874;padding:8px 12px;border-radius:10px;border:3px solid transparent}
-.p.on{border-color:#ffd166}
-.card{width:64px;height:92px;border-radius:8px;border:4px solid #fff8e7;position:relative;font-size:28px;font-weight:700;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;margin:0;text-shadow:0 2px 0 #0006}
-.card small{position:absolute;top:2px;left:5px;font-size:13px}
-.r{background:#e4573d}.t{background:#0d9488}.m{background:#d98a00}.u{background:#7c4dcc}
-.w{background:conic-gradient(#e4573d 25%,#0d9488 0 50%,#d98a00 0 75%,#7c4dcc 0)}
-button.card:disabled{opacity:.45}
-button.card:not(:disabled){transform:translateY(-8px)}
-.table{display:flex;gap:20px;justify-content:center;align-items:center;margin:20px}
-.back{background:repeating-linear-gradient(45deg,#1a1533 0 8px,#433874 8px 16px);font-size:18px}
-.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:12px}
-#pick{position:fixed;inset:0;background:#000b;display:none;flex-direction:column;justify-content:center;align-items:center}
-#pick button{width:200px;color:#fff}
-.arena{position:relative;height:360px;margin:8px 0}
-.ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border:4px dashed #ffd16688;border-radius:50%;animation:spin 6s linear infinite}
-.ring::before,.ring::after{content:'▶';position:absolute;left:88px;top:-14px;color:#ffd166;font-size:22px}
-.ring::after{top:auto;bottom:-14px;transform:rotate(180deg)}
-.ring.rev{animation-direction:reverse}
-.ring.rev::before{transform:rotate(180deg)}.ring.rev::after{transform:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.ring{animation:none}}
-.arena .table{position:absolute;inset:0;margin:0;gap:12px}
-.table>*{position:relative}
-.seat{position:absolute;transform:translate(-50%,-50%);width:84px;background:#433874;border:3px solid transparent;border-radius:14px;padding:6px 2px;font-size:14px;overflow:hidden;white-space:nowrap}
-.seat.on{border-color:#ffd166;box-shadow:0 0 18px #ffd166}
-.fan{display:flex;justify-content:center;margin-top:4px}
-.fan i{width:12px;height:20px;background:#1a1533;border:1px solid #fff8e7;border-radius:3px;margin-left:-5px}
+:root{
+  --r:#e62e2d;--r2:#8f0e0e;
+  --t:#1589f0;--t2:#0a458c;
+  --m:#f7c316;--m2:#9e6d00;
+  --u:#2eb844;--u2:#12631f;
+  --w:#1e1e26;--w2:#0b0b10;
+  --theme:#e62e2d;
+  --theme-glow:rgba(230,46,45,.7);
+  --bg1:#a81c14;
+  --bg2:#3b0806;
+}
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Fredoka',system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 44%,var(--bg1) 0%,var(--bg2) 68%,#120404 100%);
+  color:#fff;height:100vh;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:background .45s ease;
+}
+
+/* AMBIENT GLOWING PARTICLES */
+.sparks{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sparks i{
+  position:absolute;bottom:-24px;width:11px;height:11px;border-radius:2px;
+  background:rgba(255,225,130,.32);box-shadow:0 0 12px rgba(255,195,70,.6);
+  animation:rise linear infinite;
+}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0deg) scale(.7);opacity:0}
+  15%{opacity:.85}
+  85%{opacity:.55}
+  100%{transform:translateY(-108vh) rotate(320deg) scale(1.15);opacity:0}
+}
+
+/* LOBBY */
+.lobby{
+  position:relative;z-index:10;margin:auto;width:min(92%,400px);
+  background:rgba(20,8,10,.8);backdrop-filter:blur(12px);
+  border:3px solid rgba(255,215,90,.4);border-radius:26px;
+  padding:28px 22px;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(255,180,50,.15);
+}
+.anu-emblem{
+  display:inline-block;font-size:66px;font-weight:700;letter-spacing:2px;line-height:1;
+  color:#ffe033;-webkit-text-stroke:3px #1a0800;
+  text-shadow:0 5px 0 #b82514,0 10px 22px rgba(0,0,0,.75);
+  transform:rotate(-7deg);margin-bottom:6px;
+}
+.sub{font-size:14px;color:#ffdca8;margin-bottom:18px}
+.lobby input{
+  width:100%;font:inherit;font-size:17px;text-align:center;
+  border:2px solid rgba(255,255,255,.25);border-radius:14px;
+  background:rgba(0,0,0,.45);color:#fff;padding:12px 16px;margin-bottom:10px;outline:none;
+}
+.lobby input:focus{border-color:#ffe033;box-shadow:0 0 0 3px rgba(255,224,51,.25)}
+.btn{
+  font:inherit;font-size:16px;font-weight:700;border:2px solid #fff7;border-radius:14px;
+  padding:11px 18px;cursor:pointer;transition:.13s;
+  background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#261200;
+  box-shadow:0 4px 0 #9a5400,0 8px 18px rgba(0,0,0,.45);
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #9a5400}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.full{width:100%}
+.btn.sec{background:linear-gradient(180deg,#4ea8ff,#1669d6);color:#fff;box-shadow:0 4px 0 #0b397a}
+.btn.red{background:linear-gradient(180deg,#ff6b6b,#dc2626);color:#fff;box-shadow:0 4px 0 #7f1d1d}
+.btn.sm{font-size:13px;padding:7px 14px;border-radius:10px}
+.divider{display:flex;align-items:center;gap:10px;margin:13px 0;color:#e5b89b;font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
+.wait-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.wait-chip{
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,224,51,.45);
+  padding:7px 13px;border-radius:12px;font-size:14px;
+}
+
+/* TOP HUD */
+.hud{
+  position:relative;z-index:25;width:100%;padding:8px 14px 0;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.hud-group{display:flex;align-items:center;gap:6px}
+.pill{
+  background:rgba(0,0,0,.48);backdrop-filter:blur(6px);
+  border:1.5px solid rgba(255,255,255,.24);border-radius:999px;
+  padding:5px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;
+}
+.pill b{color:#ffe033;letter-spacing:1.5px}
+.icon-btn{
+  background:rgba(0,0,0,.48);border:1.5px solid rgba(255,255,255,.24);
+  color:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;
+}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+
+/* 3D ARENA & GLOSSY TABLE */
+.stage{
+  position:relative;flex:1;width:100%;max-width:1040px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;z-index:2;
+}
+.table-wrap{
+  position:relative;width:min(88vw,680px);height:min(54vh,395px);
+  display:flex;align-items:center;justify-content:center;
+}
+.table-3d{
+  position:absolute;width:100%;height:134%;border-radius:50%;
+  transform:perspective(760px) rotateX(50deg);
+  background:
+    repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0deg 30deg,rgba(0,0,0,.09) 30deg 60deg),
+    radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--theme) 80%,#fff) 0%,var(--theme) 58%,color-mix(in srgb,var(--theme) 52%,#000) 100%);
+  border:8px solid rgba(255,255,255,.35);
+  box-shadow:
+    0 24px 0 rgba(0,0,0,.48),
+    0 36px 75px rgba(0,0,0,.85),
+    0 0 70px var(--theme-glow),
+    inset 0 0 50px rgba(255,255,255,.32);
+  transition:background .45s,box-shadow .45s;
+  overflow:hidden;
+}
+.table-3d::after{
+  content:'';position:absolute;inset:20px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.24);
+}
+
+/* ROTATING DIRECTION ARROWS ON TABLE */
+.arrows-svg{
+  position:absolute;inset:14%;width:72%;height:72%;
+  animation:spinCW 16s linear infinite;pointer-events:none;
+}
+.arrows-svg.rev{animation:spinCCW 16s linear infinite}
+@keyframes spinCW{to{transform:rotate(360deg)}}
+@keyframes spinCCW{to{transform:rotate(-360deg)}}
+
+/* CENTER DRAW DECK & DISCARD PILE */
+.center-zone{
+  position:relative;z-index:12;width:250px;height:155px;
+  display:flex;align-items:center;justify-content:center;
+}
+.draw-pile{
+  position:absolute;left:12px;top:12px;
+  transform:perspective(500px) rotateX(26deg) rotateZ(-25deg);
+  cursor:pointer;border:0;background:none;padding:0;transition:transform .16s;
+}
+.draw-pile:hover:not(:disabled){
+  transform:perspective(500px) rotateX(20deg) rotateZ(-25deg) translateY(-6px) scale(1.05);
+}
+.draw-pile:disabled{cursor:default}
+.draw-pile .card-back{
+  box-shadow:
+    -1px 1px 0 #ededed,-2px 2px 0 #d4d4d4,-3px 3px 0 #bababa,
+    -4px 4px 0 #a1a1a1,-5px 5px 0 #888888,-8px 14px 22px rgba(0,0,0,.78);
+}
+.draw-pile.pulse .card-back{animation:deckGlow 1.2s infinite}
+@keyframes deckGlow{
+  0%,100%{box-shadow:-4px 4px 0 #aaa,0 0 0 3px #ffe033,0 0 22px #ffe033}
+  50%{box-shadow:-4px 4px 0 #aaa,0 0 0 6px #fff,0 0 38px #ffe033}
+}
+
+.discard-pile{
+  position:relative;width:72px;height:106px;margin-left:56px;margin-top:16px;
+  transform:perspective(550px) rotateX(24deg);
+}
+.discard-pile .u-card{
+  position:absolute;inset:0;box-shadow:0 6px 14px rgba(0,0,0,.65);
+}
+
+/* 3D EXTRUDED PIE COLOR PICKER OVER CENTER */
+#pick{
+  position:absolute;inset:-65px;z-index:40;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+}
+.pie-3d{
+  width:215px;height:195px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.78));
+  animation:piePop .24s cubic-bezier(.2,1.2,.4,1);
+}
+@keyframes piePop{from{transform:scale(.3) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.pie-slice{cursor:pointer;transition:transform .15s ease,filter .15s ease;transform-origin:110px 95px}
+.pie-slice:hover{transform:translateY(-8px) scale(1.05);filter:brightness(1.14)}
+
+/* CHARACTER PORTRAIT CARDS (UNO ONLINE STYLE) */
+.avatar-card{
+  width:78px;background:rgba(15,15,24,.78);
+  border:3px solid rgba(255,255,255,.82);border-radius:10px;
+  box-shadow:0 8px 20px rgba(0,0,0,.68);position:relative;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+}
+.avatar-card.on{
+  border-color:#fff59d;transform:scale(1.08);
+  box-shadow:0 0 0 4px #ffd54f,0 0 34px 12px #ffca28,0 10px 24px rgba(0,0,0,.75);
+}
+.avatar-card.on::before{
+  content:'';position:absolute;inset:-18px;border-radius:20px;z-index:-1;
+  background:radial-gradient(circle,rgba(255,235,120,.88) 0%,rgba(255,179,0,.38) 52%,transparent 76%);
+  animation:flarePulse 1.4s ease-in-out infinite;
+}
+@keyframes flarePulse{50%{transform:scale(1.14);opacity:.75}}
+.av-name{
+  font-size:11px;font-weight:700;padding:2px 5px;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-radius:6px 6px 0 0;text-shadow:0 1px 2px #000c;
+}
+.av-pic{
+  width:100%;height:64px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#e3f2fd,#bbdefb);border-radius:0 0 7px 7px;overflow:hidden;
+}
+.av-badge{
+  position:absolute;right:-10px;bottom:-6px;
+  background:#fff;color:#111;font-size:13px;font-weight:700;
+  min-width:24px;height:28px;padding:0 5px;border-radius:5px;
+  border:2px solid #222;box-shadow:0 3px 6px rgba(0,0,0,.65);
+  display:flex;align-items:center;justify-content:center;
+}
+.av-badge::before{
+  content:'';position:absolute;top:-4px;left:-4px;width:100%;height:100%;
+  background:#ddd;border:1.5px solid #333;border-radius:4px;z-index:-1;
+}
+.anu-flag{
+  position:absolute;top:-12px;right:-12px;background:#ff1744;color:#ffe033;
+  font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;
+  border:2px solid #fff;box-shadow:0 2px 6px #000;animation:bounce .7s infinite alternate;
+}
+@keyframes bounce{to{transform:translateY(-3px)}}
+
+/* OPPONENT SEATS + FANNED CARDS + GLOSSY TABLE REFLECTION */
+.opp-seat{position:absolute;z-index:15;display:flex;align-items:center;gap:10px}
+.opp-seat.off{opacity:.45}
+.opp-fan-box{position:relative;height:54px;display:flex;align-items:center}
+.opp-fan{display:flex;align-items:center;position:relative;z-index:2}
+.opp-fan-reflect{
+  position:absolute;top:46px;left:0;display:flex;align-items:center;
+  transform:scaleY(-.6);opacity:.28;filter:blur(.8px);pointer-events:none;z-index:1;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);
+}
+.mini-back{
+  width:32px;height:48px;border-radius:5px;border:2px solid #fff;
+  background:#14141c;position:relative;margin-left:-17px;
+  box-shadow:0 3px 6px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
+}
+.mini-back:first-child{margin-left:0}
+.mini-back span{
+  background:#e62e2d;color:#ffe033;font-size:7px;font-weight:700;
+  padding:2px 3px;border-radius:50%;transform:rotate(-26deg);
+}
+
+.seat-top{top:6px;left:50%;transform:translateX(-50%);flex-direction:row-reverse}
+.seat-left{left:14px;top:46%;transform:translateY(-50%);flex-direction:row}
+.seat-right{right:14px;top:46%;transform:translateY(-50%);flex-direction:row-reverse}
+.seat-tl{top:10px;left:13%;flex-direction:row}
+.seat-tr{top:10px;right:13%;flex-direction:row-reverse}
+
+.emote-pop{
+  position:absolute;top:-38px;left:50%;transform:translateX(-50%);
+  font-size:32px;z-index:30;animation:floatEmote 1.8s ease-out forwards;pointer-events:none;
+}
+@keyframes floatEmote{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.4)}
+  20%{opacity:1;transform:translate(-50%,0) scale(1.2)}
+  80%{opacity:1;transform:translate(-50%,-14px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-28px) scale(.85)}
+}
+
+/* AUTHENTIC UNO/ANU CARDS */
+.u-card,.card-back{
+  width:72px;height:106px;border-radius:11px;border:4px solid #fff;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;flex:none;overflow:hidden;
+}
+.card-back{background:radial-gradient(circle at 30% 25%,#2b2b36,#101016)}
+.card-back .oval{
+  background:linear-gradient(145deg,#ff3b30,#c61a1a);
+  box-shadow:0 0 0 2px #ffe033,inset 0 2px 5px rgba(255,255,255,.35);
+}
+.card-back .oval-logo{
+  transform:rotate(28deg);font-size:19px;font-weight:700;color:#ffe033;
+  -webkit-text-stroke:1.2px #1a0500;text-shadow:0 2px 0 #7a0c0c;letter-spacing:.5px;
+}
+
+.u-card.r{background:linear-gradient(155deg,#ff4d4d,var(--r) 55%,var(--r2))}
+.u-card.t{background:linear-gradient(155deg,#4da8ff,var(--t) 55%,var(--t2))}
+.u-card.m{background:linear-gradient(155deg,#ffe047,var(--m) 55%,var(--m2))}
+.u-card.u{background:linear-gradient(155deg,#5cd66e,var(--u) 55%,var(--u2))}
+.u-card.w{background:linear-gradient(155deg,#333340,var(--w) 55%,var(--w2))}
+
+.oval{
+  width:84%;height:66%;background:#fff;border-radius:50%;
+  transform:rotate(-28deg);display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.22),0 2px 5px rgba(0,0,0,.3);
+}
+.oval-val{
+  transform:rotate(28deg);font-size:36px;line-height:1;font-weight:700;
+  -webkit-text-stroke:1.5px #111;text-shadow:2px 3px 0 rgba(0,0,0,.35);
+}
+.u-card.r .oval-val{color:var(--r)}
+.u-card.t .oval-val{color:var(--t)}
+.u-card.m .oval-val{color:var(--m)}
+.u-card.u .oval-val{color:var(--u)}
+
+.pip{
+  position:absolute;font-size:14px;font-weight:700;line-height:1;color:#fff;
+  -webkit-text-stroke:.8px #111;text-shadow:1px 1px 0 #000;
+}
+.pip.tl{top:4px;left:5px}
+.pip.br{bottom:4px;right:5px;transform:rotate(180deg)}
+
+.wild-oval{
+  width:100%;height:100%;border-radius:50%;
+  background:conic-gradient(var(--r) 0 90deg,var(--t) 90deg 180deg,var(--m) 180deg 270deg,var(--u) 270deg 360deg);
+  display:flex;align-items:center;justify-content:center;border:2px solid #fff;
+}
+.wild-oval span{
+  transform:rotate(28deg);font-size:23px;color:#fff;
+  -webkit-text-stroke:1.5px #111;text-shadow:0 2px 4px #000;
+}
+
+/* BOTTOM DOCK: SELF AVATAR + HAND + CORNER ANU LOGO */
+.bottom-dock{
+  position:relative;z-index:20;width:100%;max-width:1080px;margin:0 auto;
+  padding:0 14px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+}
+.my-seat{position:relative;flex:none;margin-bottom:4px}
+.hand-zone{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.status-strip{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;
+}
+.turn-pill{
+  padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.25);
+}
+.turn-pill.mine{
+  background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#241100;
+  border-color:#fff;box-shadow:0 0 18px rgba(255,224,51,.75);
+}
+.msg-txt{font-size:12px;color:#fff3d6;text-shadow:0 1px 3px #000}
+
+.my-hand{
+  display:flex;justify-content:center;align-items:flex-end;
+  padding:18px 10px 2px;max-width:100%;
+}
+button.u-card{
+  cursor:pointer;margin-left:-14px;
+  box-shadow:-3px 4px 12px rgba(0,0,0,.58);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1),filter .16s,margin .16s;
+}
+button.u-card:first-child{margin-left:0}
+button.u-card:disabled{filter:brightness(.62) saturate(.8);cursor:not-allowed}
+button.u-card:not(:disabled){
+  box-shadow:0 0 0 2.5px #ffe033,0 10px 20px rgba(0,0,0,.68);
+}
+button.u-card:not(:disabled):hover{
+  transform:translateY(-26px) scale(1.09) rotate(0deg) !important;
+  z-index:30;margin-right:10px;
+}
+
+/* BOTTOM-RIGHT CORNER ANU LOGO */
+.corner-logo{
+  position:relative;flex:none;width:106px;height:80px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:2px;
+}
+.corner-cards{position:absolute;top:2px;display:flex}
+.corner-cards i{
+  width:20px;height:30px;border-radius:4px;border:1.5px solid #fff;margin-left:-7px;
+  box-shadow:0 2px 5px #0009;
+}
+.corner-cards i:nth-child(1){background:var(--r);transform:rotate(-22deg)}
+.corner-cards i:nth-child(2){background:var(--m);transform:rotate(-8deg)}
+.corner-cards i:nth-child(3){background:var(--u);transform:rotate(8deg)}
+.corner-cards i:nth-child(4){background:var(--t);transform:rotate(22deg)}
+.corner-badge{
+  position:relative;z-index:2;margin-top:16px;
+  background:radial-gradient(circle at 35% 30%,#ff4d4d,#b81414);
+  border:3px solid #ffe033;border-radius:50%;padding:5px 14px;
+  transform:rotate(-12deg);box-shadow:0 6px 14px rgba(0,0,0,.78);
+  font-size:24px;font-weight:700;color:#ffe033;
+  -webkit-text-stroke:1.5px #1a0500;text-shadow:0 2px 0 #5e0808;
+}
+
+@media(max-width:640px){
+  .u-card,.card-back{width:54px;height:82px;border-width:3px;border-radius:9px}
+  .oval-val{font-size:26px}
+  .pip{font-size:11px}
+  button.u-card{margin-left:-16px}
+  .avatar-card{width:60px}
+  .av-pic{height:46px}
+  .corner-logo{display:none}
+  .table-wrap{width:94vw;height:44vh}
+  .opp-fan-box{display:none}
+}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="pick"></div>
+<div class="sparks" id="sparks"></div>
+<div id="app" style="position:relative;z-index:5;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const ROOT='anu-fathhh-v2/',COL={r:['Merah','●'],t:['Toska','▲'],m:['Mangga','■'],u:['Ungu','★'],w:['','✦']};
+const ROOT='anu-fathhh-v2/';
+const COL={
+  r:{name:'Merah',hex:'#e62e2d',bg1:'#a81c14',bg2:'#3b0806',glow:'rgba(230,46,45,.72)'},
+  t:{name:'Biru',hex:'#1589f0',bg1:'#114e9c',bg2:'#071d42',glow:'rgba(21,137,240,.72)'},
+  m:{name:'Kuning',hex:'#f7c316',bg1:'#9c6f09',bg2:'#362303',glow:'rgba(247,195,22,.72)'},
+  u:{name:'Hijau',hex:'#2eb844',bg1:'#166e28',bg2:'#07290e',glow:'rgba(46,184,68,.72)'},
+  w:{name:'Wild',hex:'#333340',bg1:'#6b21a8',bg2:'#24093b',glow:'rgba(168,85,247,.6)'}
+};
+const AVATARS=[
+  {tag:'linear-gradient(90deg,#0288d1,#26c6da)',body:'#e53935',eye:'#ffd54f'},
+  {tag:'linear-gradient(90deg,#f57c00,#ffb300)',body:'#7e57c2',eye:'#ffca28'},
+  {tag:'linear-gradient(90deg,#00897b,#4db6ac)',body:'#26a69a',eye:'#fff176'},
+  {tag:'linear-gradient(90deg,#3949ab,#5c6bc0)',body:'#42a5f5',eye:'#80deea'},
+  {tag:'linear-gradient(90deg,#d81b60,#f06292)',body:'#ec407a',eye:'#fff59d'}
+];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+
+$('#sparks').innerHTML=Array.from({length:18},(_,i)=>{
+  const l=(i*5.7)%100,d=6+(i%7)*1.4,dl=-(i*0.9);
+  return `<i style="left:${l}%;animation-duration:${d}s;animation-delay:${dl}s"></i>`;
+}).join('');
+
 let pid;
 try{pid=sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2))}catch(e){pid=Math.random().toString(36).slice(2)}
-let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null;
+let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null,muted=false;
 
 function home(msg=''){
   const r=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
-  $('#app').innerHTML=`<h1>ANU!</h1><p>${esc(msg)}</p>
-  <input id="name" maxlength="12" placeholder="Nama kamu"><br>
-  <button onclick="create()">Bikin room</button><br><br>
-  <input id="code" maxlength="5" placeholder="Kode room" value="${esc(r)}"><br>
-  <button onclick="join()">Gabung</button>`;
+  $('#app').innerHTML=`
+  <div class="lobby">
+    <div class="anu-emblem">ANU!</div>
+    <div class="sub">Game Kartu Multiplayer Bareng Teman</div>
+    ${msg?`<p style="color:#ff8a80;margin-bottom:10px;font-size:13px">${esc(msg)}</p>`:''}
+    <input id="name" maxlength="12" placeholder="Nama kamu">
+    <button class="btn full" onclick="create()">Bikin room</button>
+    <div class="divider">atau gabung pakai kode</div>
+    <input id="code" maxlength="5" placeholder="Kode room" value="${esc(r)}" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">
+    <button class="btn sec full" onclick="join()">Gabung</button>
+  </div>`;
 }
 function myName(){
   const n=$('#name').value.trim();
   if(!n)alert('Isi nama dulu');
   return n;
 }
-function wait(t){$('#app').innerHTML=`<h1>ANU!</h1><p>${t}</p><button onclick="location.reload()">Batal</button>`}
+function wait(t){
+  $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:18px 0">${t}</p><button class="btn sec" onclick="location.reload()">Batal</button></div>`;
+}
 
+/* MQTT MULTIPLAYER ENGINE (PRESERVED FROM index_2.html) */
 function net(willTopic,will,subs,onMsg,onReady){
   mq=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:10000,will:{topic:willTopic,payload:JSON.stringify(will),qos:1}});
   mq.on('connect',()=>mq.subscribe(subs,{qos:1},e=>{if(!e)onReady()}));
@@ -77,6 +459,7 @@ function net(willTopic,will,subs,onMsg,onReady){
 }
 const pub=(t,o)=>mq.publish(t,JSON.stringify(o),{qos:1});
 function fail(msg){mq.end(true);isHost=false;V=null;home(msg)}
+
 function create(){
   const name=myName();if(!name)return;
   code=Math.random().toString(36).slice(2,7).toUpperCase();
@@ -85,6 +468,11 @@ function create(){
   net(base+'all',{t:'end'},base+'host',d=>{
     if(d.t==='join')return addPlayer(links[d.pid]||(links[d.pid]={open:true,send:o=>pub(base+'p/'+d.pid,o)}),d);
     const i=P.findIndex(p=>p.pid===d.pid);
+    if(i<0)return;
+    if(d.t==='emote'){
+      const e=String(d.e).slice(0,4);
+      showEmote(i,e);pub(base+'all',{t:'emote',idx:i,e});return;
+    }
     if(i<1)return;
     if(d.t==='bye')drop(P[i].conn);else act(i,d);
   },()=>{isHost=true;if(!P.length)P=[{pid,name,hand:[]}];sync()});
@@ -112,11 +500,13 @@ function join(){
   net(base+'host',{t:'bye',pid},[base+'p/'+pid,base+'all'],d=>{
     if(d.t==='no')return fail(d.why);
     if(d.t==='end'){if(V){V.msg='Host putus, tunggu sebentar…';render()}return}
+    if(d.t==='emote'){showEmote(d.idx,d.e);return}
     V=d;render();
   },()=>conn.send({t:'join',name}));
   setTimeout(()=>{if(!V)fail('Room ga ketemu. Cek kodenya dan pastikan host masih buka game.')},12000);
 }
 
+/* GAME LOGIC */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeDeck(){
   const d=[];
@@ -135,6 +525,7 @@ function start(){
   P.forEach(p=>{p.hand=deck.splice(0,7);p.said=false});
   const k=deck.findIndex(c=>c.c!=='w'&&c.v.length===1&&!'⊘⇄'.includes(c.v));
   const first=deck.splice(k,1)[0];
+  wild=null;
   G={deck,pile:[first],color:first.c,turn:0,dir:1,drawn:null,vuln:null,win:null,msg:'Game dimulai'};
   sync();
 }
@@ -152,6 +543,12 @@ function canPlay(c,hand){
   return c.c==='w'||c.c===G.color||c.v===G.pile[G.pile.length-1].v;
 }
 function act(i,m){
+  if(m.t==='emote'){
+    const e=String(m.e).slice(0,4);
+    showEmote(i,e);
+    if(mq)pub(ROOT+code+'/all',{t:'emote',idx:i,e});
+    return;
+  }
   if(!G||G.win!==null)return;
   const p=P[i];
   if(m.t==='anu'){
@@ -171,7 +568,7 @@ function act(i,m){
     if(c.c==='w'&&!['r','t','m','u'].includes(m.color))return;
     p.hand.splice(p.hand.indexOf(c),1);G.pile.push(c);
     G.color=c.c==='w'?m.color:c.c;
-    G.msg=p.name+' buang '+c.v+' '+COL[c.c][0];
+    G.msg=p.name+' buang '+c.v+' '+COL[G.color].name;
     if(!p.hand.length){G.win=i;return sync()}
     if(p.hand.length===1){if(!p.said)G.vuln=i}else p.said=false;
     let step=1;
@@ -189,9 +586,12 @@ function act(i,m){
   sync();
 }
 function view(i){
-  const v={t:'state',code,you:i,players:P.map(p=>({name:p.name,n:p.hand.length,off:p.off}))};
-  if(G)Object.assign(v,{started:true,top:G.pile[G.pile.length-1],color:G.color,turn:G.turn,dir:G.dir,drawn:G.drawn,vuln:G.vuln,win:G.win,msg:G.msg,
-    hand:P[i].hand.map(c=>({...c,ok:G.turn===i&&canPlay(c,P[i].hand)&&(G.drawn===null||G.drawn===c.id)}))});
+  const v={t:'state',code,you:i,players:P.map(p=>({name:p.name,n:p.hand.length,off:p.off,said:p.said}))};
+  if(G)Object.assign(v,{
+    started:true,top:G.pile[G.pile.length-1],recent:G.pile.slice(-4),
+    color:G.color,turn:G.turn,dir:G.dir,drawn:G.drawn,vuln:G.vuln,win:G.win,msg:G.msg,
+    hand:P[i].hand.map(c=>({...c,ok:G.turn===i&&canPlay(c,P[i].hand)&&(G.drawn===null||G.drawn===c.id)}))
+  });
   return v;
 }
 function sync(){
@@ -200,11 +600,11 @@ function sync(){
 }
 function send(m){isHost?act(0,m):conn.send(m)}
 
-const face=c=>`<small>${COL[c.c][1]}</small>${c.v}`;
+/* AUDIO & EMOTES */
 let ac,last='';
 addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
 function beep(...f){
-  if(!ac)return;
+  if(muted||!ac)return;
   f.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;
     o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.12)});
@@ -218,53 +618,219 @@ function sound(s){
   else if(s.turn===s.you)beep(660,990);
   else beep(330);
 }
+function showEmote(idx,e){
+  const el=document.querySelector(`[data-seat="${idx}"]`);
+  if(!el)return;
+  const old=el.querySelector('.emote-pop');if(old)old.remove();
+  const d=document.createElement('div');d.className='emote-pop';d.textContent=e;
+  el.appendChild(d);
+}
+
+/* CHARACTER PORTRAITS & CARD ART */
+function botSvg(idx){
+  const a=AVATARS[idx%AVATARS.length];
+  return `<svg viewBox="0 0 64 64" width="54" height="54">
+    <line x1="32" y1="6" x2="32" y2="15" stroke="#455a64" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="6" r="4" fill="${a.eye}"/>
+    <rect x="14" y="15" width="36" height="26" rx="9" fill="${a.body}" stroke="#263238" stroke-width="2.5"/>
+    <rect x="19" y="21" width="26" height="13" rx="5" fill="#1a1a24"/>
+    <circle cx="26" cy="27.5" r="3.2" fill="${a.eye}"/>
+    <circle cx="38" cy="27.5" r="3.2" fill="${a.eye}"/>
+    <path d="M18 43h28l4 17H14z" fill="${a.body}" stroke="#263238" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="32" cy="51" r="4" fill="#fff8"/>
+  </svg>`;
+}
+
+function avatarHtml(p,idx,isTurn,isSelf){
+  const a=AVATARS[idx%AVATARS.length];
+  return `
+  <div class="avatar-card ${isTurn?'on':''}" data-seat="${idx}">
+    ${p.n===1&&p.said?'<div class="anu-flag">ANU!</div>':''}
+    <div class="av-name" style="background:${a.tag}">${esc(p.name)}${isSelf?' (Kamu)':''}</div>
+    <div class="av-pic">${botSvg(idx)}</div>
+    <div class="av-badge">${p.n}</div>
+  </div>`;
+}
+
+function cardInner(c){
+  if(c.c==='w'){
+    return `<span class="pip tl">${c.v}</span><div class="oval"><div class="wild-oval"><span>${c.v==='+4'?'+4':'✦'}</span></div></div><span class="pip br">${c.v}</span>`;
+  }
+  return `<span class="pip tl">${c.v}</span><div class="oval"><span class="oval-val">${c.v}</span></div><span class="pip br">${c.v}</span>`;
+}
+
+function seatLayout(count){
+  if(count===1)return['seat-top'];
+  if(count===2)return['seat-left','seat-right'];
+  if(count===3)return['seat-left','seat-tr','seat-right'];
+  return['seat-left','seat-tl','seat-tr','seat-right'];
+}
+
 function render(){
   const s=V;sound(s);
-  const list=s.players.map((p,i)=>`<div class="p ${s.started&&s.turn===i?'on':''}">${esc(p.name)}${i===s.you?' (kamu)':''}${s.started?' · '+p.n:''}${p.off?' (putus)':''}</div>`).join('');
+  const theme=s.started?COL[s.color]:COL.r;
+  const rStyle=document.documentElement.style;
+  rStyle.setProperty('--theme',theme.hex);
+  rStyle.setProperty('--theme-glow',theme.glow);
+  rStyle.setProperty('--bg1',theme.bg1);
+  rStyle.setProperty('--bg2',theme.bg2);
+
+  /* LOBBY */
   if(!s.started){
-    $('#app').innerHTML=`<h1>ANU!</h1><p>Kode room: <b>${s.code}</b></p>
-    <button onclick="copyLink(this)">Salin link undangan</button>
-    <div class="players">${list}</div><br>
-    ${isHost?`<button onclick="start()" ${s.players.length<2?'disabled':''}>Mulai (${s.players.length}/5)</button>`:'<p>Menunggu host mulai…</p>'}`;
+    const chips=s.players.map((p,i)=>`<div class="wait-chip">${esc(p.name)}${i===s.you?' (kamu)':''}${p.off?' (putus)':''}</div>`).join('');
+    $('#app').innerHTML=`
+    <div class="lobby">
+      <div class="anu-emblem">ANU!</div>
+      <p style="font-size:13px;color:#ffdca8">Kode room</p>
+      <div style="font-size:34px;font-weight:700;letter-spacing:5px;color:#ffe033;margin:2px 0 10px">${s.code}</div>
+      <button class="btn sec sm" onclick="copyLink(this)">Salin link undangan</button>
+      <div class="wait-list">${chips}</div>
+      ${isHost
+        ? `<button class="btn full" onclick="start()" ${s.players.length<2?'disabled':''}>Mulai (${s.players.length}/5)</button>`
+        : '<p style="color:#ffdca8;font-size:14px">Menunggu host mulai…</p>'}
+    </div>`;
     return;
   }
+
   const mine=s.turn===s.you, me=s.players[s.you];
-  let end='';
-  if(s.win!==null)end=`<h2>${esc(s.players[s.win].name)} menang! 🎉</h2>${isHost?'<button onclick="start()">Main lagi</button>':''}`;
-  const n=s.players.length;
-  const seats=s.players.map((p,i)=>{
-    const a=(90+((i-s.you+n)%n)*360/n)*Math.PI/180;
-    return `<div class="seat ${s.turn===i?'on':''}" style="left:${50+38*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${i===s.you?'Kamu':esc(p.name)}<br>${p.off?'putus':p.n+' kartu'}<div class="fan">${'<i></i>'.repeat(Math.min(p.n,7))}</div></div>`;
+  const canDraw=mine&&s.drawn===null&&s.win===null;
+  const noPlayable=!s.hand.some(c=>c.ok);
+
+  const opps=[];
+  for(let k=1;k<s.players.length;k++){
+    const idx=(s.you+k)%s.players.length;
+    opps.push({...s.players[idx],idx});
+  }
+  const posList=seatLayout(opps.length);
+  const oppsHtml=opps.map((p,k)=>{
+    const cnt=Math.min(p.n,11);
+    const fan=Array.from({length:cnt},(_,j)=>{
+      const rot=(j-(cnt-1)/2)*3.2;
+      return `<div class="mini-back" style="transform:rotate(${rot}deg)"><span>ANU</span></div>`;
+    }).join('');
+    return `
+    <div class="opp-seat ${posList[k]} ${p.off?'off':''}">
+      ${avatarHtml(p,p.idx,s.turn===p.idx,false)}
+      <div class="opp-fan-box">
+        <div class="opp-fan">${fan}</div>
+        <div class="opp-fan-reflect">${fan}</div>
+      </div>
+    </div>`;
   }).join('');
-  $('#app').innerHTML=`${end}<div class="arena">
-  <div class="ring ${s.dir<0?'rev':''}" style="animation-delay:-${Date.now()%6000}ms"></div>
-  <div class="table">
-    <button class="card back" onclick="send({t:'draw'})" ${mine&&s.drawn===null&&s.win===null?'':'disabled'}>Ambil</button>
-    <div class="card ${s.top.c}">${face(s.top)}</div>
-  </div>${seats}</div>
-  <p>Warna: <b>${COL[s.color][1]} ${COL[s.color][0]}</b></p>
-  <p>${esc(s.msg)}</p>
-  <h3>${mine?'Giliran kamu!':'Giliran '+esc(s.players[s.turn].name)}</h3>
-  ${mine&&s.drawn!==null?'<button onclick="send({t:\'pass\'})">Lewati</button>':''}
-  ${me.n<=2?'<button onclick="send({t:\'anu\'})">ANU!</button>':''}
-  ${s.vuln!==null&&s.vuln!==s.you?'<button onclick="send({t:\'catch\'})">Tangkap, dia lupa ANU!</button>':''}
-  ${isHost&&s.players[s.turn].off&&s.win===null?'<button onclick="skipOff()">Lewati yang putus</button>':''}
-  <div class="hand">${s.hand.map(c=>`<button class="card ${c.c}" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${face(c)}</button>`).join('')}</div>`;
+
+  const recent=s.recent||[s.top];
+  const pileHtml=recent.map((c,idx)=>{
+    const isTop=idx===recent.length-1;
+    const rot=isTop?-4:((c.id*31)%34)-17;
+    const ox=isTop?0:((c.id%3)-1)*5;
+    return `<div class="u-card ${c.c}" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx+1}">${cardInner(c)}</div>`;
+  }).join('');
+
+  const hLen=s.hand.length;
+  const handHtml=s.hand.map((c,idx)=>{
+    const ang=hLen>1?(idx-(hLen-1)/2)*Math.min(3.5,24/hLen):0;
+    return `<button class="u-card ${c.c}" style="transform:rotate(${ang}deg)${c.ok&&s.win===null?' translateY(-12px)':''}" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${cardInner(c)}</button>`;
+  }).join('');
+
+  const pieStyle=wild!==null&&mine?'display:flex':'display:none';
+
+  $('#app').innerHTML=`
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill">Room: <b>${s.code}</b> <button class="icon-btn" onclick="copyLink(this)" style="padding:2px 8px">Salin</button></div>
+    </div>
+    <div class="hud-group">
+      ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:16px;padding:4px 8px">${e}</button>`).join('')}
+      <button class="icon-btn" onclick="muted=!muted;render()">${muted?'🔇':'🔊'}</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    ${oppsHtml}
+    <div class="table-wrap">
+      <div class="table-3d">
+        <svg class="arrows-svg ${s.dir<0?'rev':''}" viewBox="0 0 200 200">
+          <defs>
+            <marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,255,255,0.48)"/>
+            </marker>
+          </defs>
+          <path d="M 38 72 A 70 70 0 0 1 162 72" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
+          <path d="M 162 128 A 70 70 0 0 1 38 128" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
+        </svg>
+      </div>
+
+      <div class="center-zone">
+        <button class="draw-pile ${canDraw&&noPlayable?'pulse':''}" onclick="send({t:'draw'})" ${canDraw?'':'disabled'} title="Ambil kartu">
+          <div class="card-back"><div class="oval"><span class="oval-logo">ANU</span></div></div>
+        </button>
+        <div class="discard-pile">${pileHtml}</div>
+
+        <div id="pick" style="${pieStyle}">
+          <svg class="pie-3d" viewBox="0 0 220 200">
+            <!-- Top-Left: Biru (t) -->
+            <g class="pie-slice" onclick="choose('t')">
+              <path d="M 104 92 L 32 92 L 32 108 A 72 54 0 0 0 104 108 Z" fill="#00838f"/>
+              <path d="M 104 92 L 32 92 A 72 54 0 0 1 104 38 Z" fill="#18ffff" stroke="#fff" stroke-width="2"/>
+            </g>
+            <!-- Top-Right: Hijau (u) -->
+            <g class="pie-slice" onclick="choose('u')">
+              <path d="M 116 92 L 116 38 A 72 54 0 0 1 188 92 Z" fill="#2ee64b" stroke="#fff" stroke-width="2"/>
+            </g>
+            <!-- Bottom-Right: Kuning (m) -->
+            <g class="pie-slice" onclick="choose('m')">
+              <path d="M 116 102 L 188 102 L 188 120 A 72 54 0 0 1 116 174 Z" fill="#d48806"/>
+              <path d="M 116 102 L 188 102 A 72 54 0 0 1 116 156 Z" fill="#fff200" stroke="#fff" stroke-width="2"/>
+            </g>
+            <!-- Bottom-Left: Merah (r) -->
+            <g class="pie-slice" onclick="choose('r')">
+              <path d="M 104 102 L 104 156 A 72 54 0 0 1 32 102 L 32 120 A 72 54 0 0 0 104 174 Z" fill="#990f0f"/>
+              <path d="M 104 102 L 104 156 A 72 54 0 0 1 32 102 Z" fill="#ff2a2a" stroke="#fff" stroke-width="2"/>
+            </g>
+          </svg>
+          <button class="btn sec sm" onclick="choose()" style="margin-top:-6px">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="my-seat">${avatarHtml(me,s.you,mine&&s.win===null,true)}</div>
+
+    <div class="hand-zone">
+      <div class="status-strip">
+        <span class="turn-pill ${mine?'mine':''}">${s.win!==null?esc(s.players[s.win].name)+' menang! 🎉':(mine?'Giliran kamu!':'Giliran '+esc(s.players[s.turn].name))}</span>
+        <span class="msg-txt">${esc(s.msg)}</span>
+        ${s.win!==null&&isHost?'<button class="btn sm" onclick="start()">Main lagi</button>':''}
+        ${mine&&s.drawn!==null&&s.win===null?'<button class="btn sec sm" onclick="send({t:\'pass\'})">Lewati</button>':''}
+        ${me.n<=2&&s.win===null?'<button class="btn red sm" onclick="send({t:\'anu\'})">ANU!</button>':''}
+        ${s.vuln!==null&&s.vuln!==s.you&&s.win===null?'<button class="btn sm" onclick="send({t:\'catch\'})">Tangkap, dia lupa ANU!</button>':''}
+        ${isHost&&s.players[s.turn].off&&s.win===null?'<button class="btn sec sm" onclick="skipOff()">Lewati yang putus</button>':''}
+      </div>
+      <div class="my-hand">${handHtml}</div>
+    </div>
+
+    <div class="corner-logo">
+      <div class="corner-cards"><i></i><i></i><i></i><i></i></div>
+      <div class="corner-badge">ANU</div>
+    </div>
+  </div>`;
 }
+
 function skipOff(){G.vuln=null;advance(1);sync()}
 function play(id,c){
-  if(c!=='w')return send({t:'play',id});
-  wild=id;
-  $('#pick').innerHTML='<h2>Pilih warna</h2>'+[...'rtmu'].map(k=>`<button class="${k}" onclick="choose('${k}')">${COL[k][1]} ${COL[k][0]}</button>`).join('')+'<button onclick="choose()" style="color:#2b2350">Batal</button>';
-  $('#pick').style.display='flex';
+  if(!V||V.turn!==V.you||V.win!==null)return;
+  if(c!=='w'){wild=null;return send({t:'play',id})}
+  wild=id;render();
 }
 function choose(color){
-  $('#pick').style.display='none';
-  if(color)send({t:'play',id:wild,color});
+  const id=wild;wild=null;render();
+  if(color&&id!==null)send({t:'play',id,color});
 }
 function copyLink(b){
   const url=location.origin+location.pathname+'?room='+code;
-  navigator.clipboard.writeText(url).then(()=>b.textContent='Link tersalin!',()=>prompt('Salin link ini',url));
+  const old=b.textContent;
+  navigator.clipboard.writeText(url).then(()=>{b.textContent='Link tersalin!';setTimeout(()=>b.textContent=old,1500)},()=>prompt('Salin link ini',url));
 }
 home();
 </script>
