@@ -27,6 +27,20 @@ button.card:not(:disabled){transform:translateY(-8px)}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:12px}
 #pick{position:fixed;inset:0;background:#000b;display:none;flex-direction:column;justify-content:center;align-items:center}
 #pick button{width:200px;color:#fff}
+.arena{position:relative;height:360px;margin:8px 0}
+.ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border:4px dashed #ffd16688;border-radius:50%;animation:spin 6s linear infinite}
+.ring::before,.ring::after{content:'▶';position:absolute;left:88px;top:-14px;color:#ffd166;font-size:22px}
+.ring::after{top:auto;bottom:-14px;transform:rotate(180deg)}
+.ring.rev{animation-direction:reverse}
+.ring.rev::before{transform:rotate(180deg)}.ring.rev::after{transform:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.arena .table{position:absolute;inset:0;margin:0;gap:12px}
+.table>*{position:relative}
+.seat{position:absolute;transform:translate(-50%,-50%);width:84px;background:#433874;border:3px solid transparent;border-radius:14px;padding:6px 2px;font-size:14px;overflow:hidden;white-space:nowrap}
+.seat.on{border-color:#ffd166;box-shadow:0 0 18px #ffd166}
+.fan{display:flex;justify-content:center;margin-top:4px}
+.fan i{width:12px;height:20px;background:#1a1533;border:1px solid #fff8e7;border-radius:3px;margin-left:-5px}
 </style>
 </head>
 <body>
@@ -217,12 +231,18 @@ function render(){
   const mine=s.turn===s.you, me=s.players[s.you];
   let end='';
   if(s.win!==null)end=`<h2>${esc(s.players[s.win].name)} menang! 🎉</h2>${isHost?'<button onclick="start()">Main lagi</button>':''}`;
-  $('#app').innerHTML=`<div class="players">${list}</div>${end}
+  const n=s.players.length;
+  const seats=s.players.map((p,i)=>{
+    const a=(90+((i-s.you+n)%n)*360/n)*Math.PI/180;
+    return `<div class="seat ${s.turn===i?'on':''}" style="left:${50+38*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${i===s.you?'Kamu':esc(p.name)}<br>${p.off?'putus':p.n+' kartu'}<div class="fan">${'<i></i>'.repeat(Math.min(p.n,7))}</div></div>`;
+  }).join('');
+  $('#app').innerHTML=`${end}<div class="arena">
+  <div class="ring ${s.dir<0?'rev':''}" style="animation-delay:-${Date.now()%6000}ms"></div>
   <div class="table">
     <button class="card back" onclick="send({t:'draw'})" ${mine&&s.drawn===null&&s.win===null?'':'disabled'}>Ambil</button>
     <div class="card ${s.top.c}">${face(s.top)}</div>
-  </div>
-  <p>Warna: <b>${COL[s.color][1]} ${COL[s.color][0]}</b> · arah ${s.dir>0?'maju':'mundur'}</p>
+  </div>${seats}</div>
+  <p>Warna: <b>${COL[s.color][1]} ${COL[s.color][0]}</b></p>
   <p>${esc(s.msg)}</p>
   <h3>${mine?'Giliran kamu!':'Giliran '+esc(s.players[s.turn].name)}</h3>
   ${mine&&s.drawn!==null?'<button onclick="send({t:\'pass\'})">Lewati</button>':''}
