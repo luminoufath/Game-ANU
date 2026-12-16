@@ -4,27 +4,19 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ANU - game kartu bareng teman</title>
+<title>ANU! - Game Kartu Bareng Teman</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:only light;
   forced-color-adjust:none;
-  --r:#e62e2d;--r2:#8f0e0e;
-  --t:#1589f0;--t2:#0a458c;
-  --m:#f7c316;--m2:#9e6d00;
-  --u:#2eb844;--u2:#12631f;
-  --w:#1e1e26;--w2:#0b0b10;
-  --t-light:#ff6b6b;
-  --t-mid:#e62e2d;
-  --t-dark:#7a0c0c;
-  --theme-glow:rgba(230,46,45,.72);
-  --bg1:#a81c14;
-  --bg2:#3b0806;
+  --r:#e62e2d;--t:#1589f0;--m:#f7c316;--u:#2eb844;
+  --bg1:#a81c14;--bg2:#3b0806;--glow:rgba(230,46,45,.72);
+  --tL:#ff6b6b;--tM:#e62e2d;--tD:#7a0c0c;
 }
 *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;forced-color-adjust:none}
 html,body{
-  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  position:fixed;inset:0;width:100%;max-width:100vw;height:100%;height:100dvh;
   overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
 }
 body{
@@ -35,45 +27,45 @@ body{
   transition:background .45s ease;
 }
 
-/* AMBIENT GLOWING PARTICLES */
+/* AMBIENT PARTICLES */
 .sparks{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .sparks i{
-  position:absolute;bottom:-24px;width:11px;height:11px;border-radius:2px;
-  background:rgba(255,225,130,.34);box-shadow:0 0 12px rgba(255,195,70,.6);
+  position:absolute;bottom:-24px;width:10px;height:10px;border-radius:2px;
+  background:rgba(255,225,130,.32);box-shadow:0 0 10px rgba(255,195,70,.55);
   animation:rise linear infinite;
 }
 @keyframes rise{
   0%{transform:translateY(0) rotate(0deg) scale(.7);opacity:0}
-  15%{opacity:.85}
-  85%{opacity:.55}
-  100%{transform:translateY(-108vh) rotate(320deg) scale(1.15);opacity:0}
+  15%{opacity:.8}
+  85%{opacity:.5}
+  100%{transform:translateY(-108vh) rotate(320deg) scale(1.1);opacity:0}
 }
 
 /* LOBBY */
 .lobby{
-  position:relative;z-index:10;margin:auto;width:min(90%,400px);
-  background:rgba(20,8,10,.84);backdrop-filter:blur(12px);
-  border:3px solid rgba(255,215,90,.45);border-radius:26px;
-  padding:24px 20px;text-align:center;
+  position:relative;z-index:10;margin:auto;width:min(92%,410px);max-height:94dvh;overflow-y:auto;
+  background:rgba(20,8,10,.86);backdrop-filter:blur(12px);
+  border:3px solid rgba(255,215,90,.45);border-radius:24px;
+  padding:20px 18px;text-align:center;
   box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 30px rgba(255,180,50,.15);
 }
 .anu-emblem{
-  display:inline-block;font-size:62px;font-weight:700;letter-spacing:2px;line-height:1;
+  display:inline-block;font-size:56px;font-weight:700;letter-spacing:2px;line-height:1;
   color:#ffe033;-webkit-text-stroke:3px #1a0800;
   text-shadow:0 5px 0 #b82514,0 10px 22px rgba(0,0,0,.75);
-  transform:rotate(-7deg);margin-bottom:6px;
+  transform:rotate(-7deg);margin-bottom:4px;
 }
-.sub{font-size:14px;color:#ffdca8;margin-bottom:16px}
+.sub{font-size:13px;color:#ffdca8;margin-bottom:14px}
 .lobby input{
   width:100%;font:inherit;font-size:16px;text-align:center;
   border:2px solid rgba(255,255,255,.28);border-radius:14px;
-  background:rgba(0,0,0,.48);color:#fffffe;padding:11px 14px;margin-bottom:10px;outline:none;
+  background:rgba(0,0,0,.5);color:#fffffe;padding:10px 14px;margin-bottom:9px;outline:none;
   user-select:text;-webkit-user-select:text;
 }
 .lobby input:focus{border-color:#ffe033;box-shadow:0 0 0 3px rgba(255,224,51,.25)}
 .btn{
-  font:inherit;font-size:16px;font-weight:700;border:2px solid rgba(255,255,254,.5);border-radius:14px;
-  padding:11px 18px;cursor:pointer;transition:.13s;
+  font:inherit;font-size:15px;font-weight:700;border:2px solid rgba(255,255,254,.55);border-radius:13px;
+  padding:10px 16px;cursor:pointer;transition:.13s;
   background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#261200;
   box-shadow:0 4px 0 #9a5400,0 8px 18px rgba(0,0,0,.45);
 }
@@ -83,63 +75,57 @@ body{
 .btn.full{width:100%}
 .btn.sec{background:linear-gradient(180deg,#4ea8ff,#1669d6);color:#fffffe;box-shadow:0 4px 0 #0b397a}
 .btn.red{background:linear-gradient(180deg,#ff6b6b,#dc2626);color:#fffffe;box-shadow:0 4px 0 #7f1d1d}
-.btn.sm{font-size:13px;padding:7px 13px;border-radius:10px}
-.divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#e5b89b;font-size:12px}
+.btn.sm{font-size:12px;padding:6px 12px;border-radius:10px}
+.divider{display:flex;align-items:center;gap:10px;margin:10px 0;color:#e5b89b;font-size:12px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
-.wait-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.wait-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
 .wait-chip{
-  background:rgba(255,255,255,.12);border:2px solid rgba(255,224,51,.45);
-  padding:7px 13px;border-radius:12px;font-size:14px;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,224,51,.45);
+  padding:5px 11px;border-radius:11px;font-size:13px;
 }
+.bot-bar{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
 
 /* TOP HUD */
 .hud{
-  position:relative;z-index:25;width:100%;padding:8px 12px 0;
+  position:relative;z-index:25;width:100%;padding:6px 12px 0;
   display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none;
 }
 .hud-group{display:flex;align-items:center;gap:5px}
 .pill{
-  background:rgba(0,0,0,.48);backdrop-filter:blur(6px);
-  border:1.5px solid rgba(255,255,254,.26);border-radius:999px;
-  padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,254,.26);border-radius:999px;
+  padding:3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px;
 }
-.pill b{color:#ffe033;letter-spacing:1.2px}
+.pill b{color:#ffe033;letter-spacing:1px}
 .icon-btn{
-  background:rgba(0,0,0,.48);border:1.5px solid rgba(255,255,254,.26);
-  color:#fffffe;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;
+  background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,254,.26);
+  color:#fffffe;border-radius:999px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer;
 }
-.icon-btn:hover{background:rgba(255,255,255,.2)}
+.icon-btn:hover{background:rgba(255,255,255,.22)}
+.rotate-tip{
+  display:none;background:rgba(255,214,10,.95);color:#1a0f00;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:999px;cursor:pointer;
+}
+@media(orientation:portrait) and (max-width:640px){
+  .rotate-tip{display:inline-flex;align-items:center;gap:4px}
+}
 
-/* 3D ARENA & GLOSSY TABLE */
+/* 3D ARENA & TABLE */
 .stage{
-  position:relative;flex:1;width:100%;max-width:1040px;margin:0 auto;
+  position:relative;flex:1;width:100%;max-width:1120px;margin:0 auto;
   display:flex;align-items:center;justify-content:center;z-index:2;min-height:0;
 }
 .table-wrap{
-  position:relative;width:min(88vw,680px);height:min(48dvh,390px);
+  position:relative;width:min(76vw,660px);height:min(56dvh,360px);
   display:flex;align-items:center;justify-content:center;
 }
 .table-3d{
-  position:absolute;width:100%;height:134%;border-radius:50%;
-  transform:perspective(760px) rotateX(50deg);
-  background:
-    repeating-conic-gradient(from 0deg,rgba(255,255,255,.11) 0deg 30deg,rgba(0,0,0,.1) 30deg 60deg),
-    radial-gradient(circle at 50% 45%,var(--t-light) 0%,var(--t-mid) 56%,var(--t-dark) 100%);
-  border:8px solid rgba(255,255,254,.42);
-  box-shadow:
-    0 22px 0 rgba(0,0,0,.48),
-    0 34px 70px rgba(0,0,0,.85),
-    0 0 65px var(--theme-glow),
-    inset 0 0 48px rgba(255,255,255,.35);
-  transition:background .45s,box-shadow .45s;
+  position:absolute;width:100%;height:136%;border-radius:50%;
+  transform:perspective(740px) rotateX(52deg);
+  border:7px solid rgba(255,255,254,.45);
+  box-shadow:0 20px 0 rgba(0,0,0,.48),0 32px 65px rgba(0,0,0,.85),0 0 60px var(--glow);
   overflow:hidden;
 }
-.table-3d::after{
-  content:'';position:absolute;inset:20px;border-radius:50%;
-  border:3px solid rgba(255,255,254,.28);
-}
-
-/* ROTATING DIRECTION ARROWS ON TABLE */
+.table-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .arrows-svg{
   position:absolute;inset:14%;width:72%;height:72%;
   animation:spinCW 16s linear infinite;pointer-events:none;
@@ -150,11 +136,11 @@ body{
 
 /* CENTER DRAW DECK & DISCARD PILE */
 .center-zone{
-  position:relative;z-index:12;width:240px;height:150px;
+  position:relative;z-index:12;width:220px;height:140px;
   display:flex;align-items:center;justify-content:center;
 }
 .draw-pile{
-  position:absolute;left:12px;top:12px;
+  position:absolute;left:10px;top:10px;
   transform:perspective(500px) rotateX(26deg) rotateZ(-25deg);
   cursor:pointer;border:0;background:transparent;padding:0;transition:transform .16s;
 }
@@ -162,37 +148,24 @@ body{
   transform:perspective(500px) rotateX(20deg) rotateZ(-25deg) translateY(-6px) scale(1.05);
 }
 .draw-pile:disabled{cursor:default}
-.draw-pile .card-back{
-  box-shadow:
-    -1px 1px 0 #ededed,-2px 2px 0 #d4d4d4,-3px 3px 0 #bababa,
-    -4px 4px 0 #a1a1a1,-5px 5px 0 #888888,-8px 14px 22px rgba(0,0,0,.78);
+.draw-pile .card-svg-wrap{
+  border-radius:11px;
+  box-shadow:-1px 1px 0 #ededed,-2px 2px 0 #d4d4d4,-3px 3px 0 #bababa,-4px 4px 0 #9e9e9e,-7px 13px 20px rgba(0,0,0,.78);
 }
-
-/* GOLDEN AURA FOR DRAW DECK (CROSS-DEVICE SAFE, NO DARK INVERSION) */
 .deck-aura{
-  position:absolute;inset:-24px;border-radius:26px;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle,rgba(255,232,95,.98) 0%,rgba(255,187,0,.62) 48%,rgba(255,153,0,0) 74%);
-  animation:goldPulse 1.15s ease-in-out infinite;
+  position:absolute;inset:-26px;width:calc(100% + 52px);height:calc(100% + 52px);
+  pointer-events:none;z-index:-1;animation:goldPulse 1.1s ease-in-out infinite;
 }
-.draw-pile.pulse .card-back{
-  border-color:#ffe55c;
-  animation:deckBounce 1.15s ease-in-out infinite;
-}
-@keyframes goldPulse{
-  0%,100%{transform:scale(.92);opacity:.78}
-  50%{transform:scale(1.18);opacity:1}
-}
-@keyframes deckBounce{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.06)}
-}
+.draw-pile.pulse .card-svg-wrap{animation:deckBounce 1.1s ease-in-out infinite}
+@keyframes goldPulse{0%,100%{transform:scale(.9);opacity:.82}50%{transform:scale(1.16);opacity:1}}
+@keyframes deckBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
 .discard-pile{
-  position:relative;width:72px;height:106px;margin-left:56px;margin-top:16px;
+  position:relative;width:68px;height:100px;margin-left:52px;margin-top:14px;
   transform:perspective(550px) rotateX(24deg);
 }
-.discard-pile .u-card{
-  position:absolute;inset:0;box-shadow:0 6px 14px rgba(0,0,0,.65);
+.discard-pile .pile-item{
+  position:absolute;inset:0;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));
 }
 
 /* 3D EXTRUDED PIE COLOR PICKER OVER CENTER */
@@ -201,88 +174,69 @@ body{
   display:none;flex-direction:column;align-items:center;justify-content:center;
 }
 .pie-3d{
-  width:210px;height:190px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.78));
+  width:205px;height:185px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.78));
   animation:piePop .24s cubic-bezier(.2,1.2,.4,1);
 }
 @keyframes piePop{from{transform:scale(.3) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .pie-slice{cursor:pointer;transition:transform .15s ease,filter .15s ease;transform-origin:110px 95px}
 .pie-slice:hover{transform:translateY(-8px) scale(1.05);filter:brightness(1.14)}
 
-/* CHARACTER PORTRAIT CARDS */
+/* AVATAR PORTRAITS */
 .avatar-card{
-  width:78px;background:rgba(15,15,24,.82);
+  width:72px;background:rgba(15,15,24,.84);
   border:3px solid #f8fafc;border-radius:10px;
-  box-shadow:0 8px 20px rgba(0,0,0,.68);position:relative;
+  box-shadow:0 6px 16px rgba(0,0,0,.68);position:relative;flex:none;
   transition:transform .25s,box-shadow .25s,border-color .25s;
 }
 .avatar-card.on{
-  border-color:#fff59d;transform:scale(1.08);
-  box-shadow:0 0 0 4px #ffd54f,0 0 34px 12px #ffca28,0 10px 24px rgba(0,0,0,.75);
+  border-color:#fff59d;transform:scale(1.07);
+  box-shadow:0 0 0 3px #ffd54f,0 0 28px 10px #ffca28,0 8px 20px rgba(0,0,0,.75);
 }
-.avatar-card.on::before{
-  content:'';position:absolute;inset:-18px;border-radius:20px;z-index:-1;
-  background:radial-gradient(circle,rgba(255,235,120,.88) 0%,rgba(255,179,0,.38) 52%,transparent 76%);
-  animation:flarePulse 1.4s ease-in-out infinite;
-}
-@keyframes flarePulse{50%{transform:scale(1.14);opacity:.75}}
 .av-name{
-  font-size:11px;font-weight:700;padding:2px 5px;color:#fffffe;
+  font-size:10px;font-weight:700;padding:2px 4px;color:#fffffe;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   border-radius:6px 6px 0 0;text-shadow:0 1px 2px #000c;
 }
 .av-pic{
-  width:100%;height:64px;display:flex;align-items:center;justify-content:center;
+  width:100%;height:56px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#e3f2fd,#bbdefb);border-radius:0 0 7px 7px;overflow:hidden;
 }
 .av-badge{
-  position:absolute;right:-9px;bottom:-6px;
-  background:linear-gradient(180deg,#fffffe,#e2e8f0);color:#111116;font-size:13px;font-weight:700;
-  min-width:24px;height:28px;padding:0 5px;border-radius:5px;
+  position:absolute;right:-8px;bottom:-5px;
+  background:#fffffe;color:#111116;font-size:12px;font-weight:700;
+  min-width:22px;height:25px;padding:0 4px;border-radius:5px;
   border:2px solid #1e293b;box-shadow:0 3px 6px rgba(0,0,0,.65);
   display:flex;align-items:center;justify-content:center;
 }
-.av-badge::before{
-  content:'';position:absolute;top:-4px;left:-4px;width:100%;height:100%;
-  background:#cbd5e1;border:1.5px solid #334155;border-radius:4px;z-index:-1;
-}
 .anu-flag{
-  position:absolute;top:-12px;right:-12px;background:#ff1744;color:#ffe033;
-  font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;
+  position:absolute;top:-11px;right:-11px;background:#ff1744;color:#ffe033;
+  font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;
   border:2px solid #fffffe;box-shadow:0 2px 6px #000;animation:bounce .7s infinite alternate;
 }
 @keyframes bounce{to{transform:translateY(-3px)}}
 
-/* OPPONENT SEATS + FANNED CARDS + GLOSSY TABLE REFLECTION */
-.opp-seat{position:absolute;z-index:15;display:flex;align-items:center;gap:10px}
+/* OPPONENT SEATS + CURVED MINI SVG CARD FANS */
+.opp-seat{position:absolute;z-index:15;display:flex;align-items:center;gap:8px}
 .opp-seat.off{opacity:.45}
-.opp-fan-box{position:relative;height:54px;display:flex;align-items:center}
+.opp-fan-box{position:relative;height:46px;display:flex;align-items:center}
 .opp-fan{display:flex;align-items:center;position:relative;z-index:2}
 .opp-fan-reflect{
-  position:absolute;top:46px;left:0;display:flex;align-items:center;
-  transform:scaleY(-.6);opacity:.28;filter:blur(.8px);pointer-events:none;z-index:1;
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);
-  mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);
+  position:absolute;top:40px;left:0;display:flex;align-items:center;
+  transform:scaleY(-.55);opacity:.26;filter:blur(.7px);pointer-events:none;z-index:1;
 }
-.mini-back{
-  width:32px;height:48px;border-radius:5px;border:2px solid #f8fafc;
-  background:#14141c;position:relative;margin-left:-17px;
-  box-shadow:0 3px 6px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
-}
-.mini-back:first-child{margin-left:0}
-.mini-back span{
-  background:#e62e2d;color:#ffe033;font-size:7px;font-weight:700;
-  padding:2px 3px;border-radius:50%;transform:rotate(-26deg);
-}
+.mini-svg{width:28px;height:42px;margin-left:-15px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.mini-svg:first-child{margin-left:0}
 
-.seat-top{top:6px;left:50%;transform:translateX(-50%);flex-direction:row-reverse}
-.seat-left{left:14px;top:46%;transform:translateY(-50%);flex-direction:row}
-.seat-right{right:14px;top:46%;transform:translateY(-50%);flex-direction:row-reverse}
-.seat-tl{top:10px;left:13%;flex-direction:row}
-.seat-tr{top:10px;right:13%;flex-direction:row-reverse}
+/* Seat placements around the table (supports 1 to 4 opponents) */
+.seat-top{top:2px;left:50%;transform:translateX(-50%);flex-direction:row-reverse}
+.seat-left{left:12px;top:44%;transform:translateY(-50%);flex-direction:row}
+.seat-right{right:12px;top:44%;transform:translateY(-50%);flex-direction:row-reverse}
+.seat-tl{top:4px;left:14%;flex-direction:row}
+.seat-tr{top:4px;right:14%;flex-direction:row-reverse}
 
 .emote-pop{
-  position:absolute;top:-38px;left:50%;transform:translateX(-50%);
-  font-size:32px;z-index:30;animation:floatEmote 1.8s ease-out forwards;pointer-events:none;
+  position:absolute;top:-34px;left:50%;transform:translateX(-50%);
+  font-size:30px;z-index:30;animation:floatEmote 1.8s ease-out forwards;pointer-events:none;
 }
 @keyframes floatEmote{
   0%{opacity:0;transform:translate(-50%,10px) scale(.4)}
@@ -291,138 +245,101 @@ body{
   100%{opacity:0;transform:translate(-50%,-28px) scale(.85)}
 }
 
-/* AUTHENTIC UNO/ANU CARDS (ANTI-DARK-INVERSION SAFE) */
-.u-card,.card-back{
-  width:72px;height:106px;border-radius:11px;border:4px solid #f8fafc;
-  position:relative;display:inline-flex;align-items:center;justify-content:center;
-  font-weight:700;color:#fffffe;flex:none;overflow:hidden;
-}
-.card-back{background:radial-gradient(circle at 30% 25%,#2b2b36,#101016)}
-.card-back .oval{
-  background:linear-gradient(145deg,#ff3b30,#c61a1a);
-  box-shadow:0 0 0 2px #ffe033,inset 0 2px 5px rgba(255,255,255,.35);
-}
-.card-back .oval-logo{
-  transform:rotate(28deg);font-size:19px;font-weight:700;color:#ffe033;
-  -webkit-text-stroke:1.2px #1a0500;text-shadow:0 2px 0 #7a0c0c;letter-spacing:.5px;
-}
+/* SVG CARDS */
+.card-svg-wrap{width:68px;height:100px;display:block;flex:none}
+.card-svg-wrap svg{width:100%;height:100%;display:block}
 
-.u-card.r{background:linear-gradient(155deg,#ff4d4d,var(--r) 55%,var(--r2))}
-.u-card.t{background:linear-gradient(155deg,#4da8ff,var(--t) 55%,var(--t2))}
-.u-card.m{background:linear-gradient(155deg,#ffe047,var(--m) 55%,var(--m2))}
-.u-card.u{background:linear-gradient(155deg,#5cd66e,var(--u) 55%,var(--u2))}
-.u-card.w{background:linear-gradient(155deg,#333340,var(--w) 55%,var(--w2))}
-
-.oval{
-  width:84%;height:66%;
-  background:linear-gradient(180deg,#fffffe 0%,#f1f5f9 100%);
-  border-radius:50%;
-  transform:rotate(-28deg);display:flex;align-items:center;justify-content:center;
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.22),0 2px 5px rgba(0,0,0,.3);
-}
-.oval-val{
-  transform:rotate(28deg);font-size:36px;line-height:1;font-weight:700;
-  -webkit-text-stroke:1.5px #111116;text-shadow:2px 3px 0 rgba(0,0,0,.35);
-}
-.u-card.r .oval-val{color:var(--r)}
-.u-card.t .oval-val{color:var(--t)}
-.u-card.m .oval-val{color:var(--m)}
-.u-card.u .oval-val{color:var(--u)}
-
-.pip{
-  position:absolute;font-size:14px;font-weight:700;line-height:1;color:#fffffe;
-  -webkit-text-stroke:.8px #111116;text-shadow:1px 1px 0 #000;
-}
-.pip.tl{top:4px;left:5px}
-.pip.br{bottom:4px;right:5px;transform:rotate(180deg)}
-
-.wild-oval{
-  width:100%;height:100%;border-radius:50%;
-  background:conic-gradient(var(--r) 0 90deg,var(--t) 90deg 180deg,var(--m) 180deg 270deg,var(--u) 270deg 360deg);
-  display:flex;align-items:center;justify-content:center;border:2px solid #f8fafc;
-}
-.wild-oval span{
-  transform:rotate(28deg);font-size:23px;color:#fffffe;
-  -webkit-text-stroke:1.5px #111116;text-shadow:0 2px 4px #000;
-}
-
-/* BOTTOM DOCK: SELF AVATAR + HAND + CORNER ANU LOGO */
+/* BOTTOM DOCK: SELF AVATAR + CURVED HAND + BIG 3D ANU! BUTTON */
 .bottom-dock{
-  position:relative;z-index:20;width:100%;max-width:1080px;margin:0 auto;
-  padding:0 12px calc(10px + env(safe-area-inset-bottom));
+  position:relative;z-index:20;width:100%;max-width:1120px;margin:0 auto;
+  padding:0 12px calc(8px + env(safe-area-inset-bottom));
   display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex:none;
 }
-.my-seat{position:relative;flex:none;margin-bottom:4px}
+.my-seat{position:relative;flex:none;margin-bottom:2px}
 .hand-zone{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .status-strip{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin-bottom:4px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin-bottom:2px;
 }
 .turn-pill{
-  padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;
-  background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,254,.28);
+  padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(0,0,0,.52);border:1.5px solid rgba(255,255,254,.28);
 }
 .turn-pill.mine{
   background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#241100;
-  border-color:#fffffe;box-shadow:0 0 18px rgba(255,224,51,.75);
+  border-color:#fffffe;box-shadow:0 0 16px rgba(255,224,51,.75);
 }
 .msg-txt{font-size:11px;color:#fff3d6;text-shadow:0 1px 3px #000}
 
 .my-hand{
   display:flex;justify-content:center;align-items:flex-end;
-  padding:16px 6px 2px;width:100%;
+  padding:14px 4px 2px;width:100%;
 }
-button.u-card{
-  cursor:pointer;
-  box-shadow:-3px 4px 12px rgba(0,0,0,.58);
+button.hand-card{
+  border:0;background:transparent;padding:0;cursor:pointer;flex:none;
+  width:68px;height:100px;
+  filter:drop-shadow(-2px 4px 8px rgba(0,0,0,.6));
   transition:transform .16s cubic-bezier(.2,.9,.3,1),filter .16s,margin .16s;
 }
-button.u-card:first-child{margin-left:0 !important}
-button.u-card:disabled{filter:brightness(.62) saturate(.8);cursor:not-allowed}
-button.u-card:not(:disabled){
-  box-shadow:0 0 0 2.5px #ffe033,0 10px 20px rgba(0,0,0,.68);
+button.hand-card:first-child{margin-left:0 !important}
+button.hand-card:disabled{filter:brightness(.62) saturate(.8) drop-shadow(0 2px 4px rgba(0,0,0,.5));cursor:not-allowed}
+button.hand-card:not(:disabled){
+  filter:drop-shadow(0 0 6px #ffe033) drop-shadow(0 8px 14px rgba(0,0,0,.7));
 }
-button.u-card:not(:disabled):hover{
-  transform:translateY(-24px) scale(1.08) rotate(0deg) !important;
-  z-index:30;margin-right:10px;
-}
-
-/* BOTTOM-RIGHT CORNER ANU LOGO */
-.corner-logo{
-  position:relative;flex:none;width:106px;height:80px;
-  display:flex;align-items:center;justify-content:center;margin-bottom:2px;
-}
-.corner-cards{position:absolute;top:2px;display:flex}
-.corner-cards i{
-  width:20px;height:30px;border-radius:4px;border:1.5px solid #f8fafc;margin-left:-7px;
-  box-shadow:0 2px 5px #0009;
-}
-.corner-cards i:nth-child(1){background:var(--r);transform:rotate(-22deg)}
-.corner-cards i:nth-child(2){background:var(--m);transform:rotate(-8deg)}
-.corner-cards i:nth-child(3){background:var(--u);transform:rotate(8deg)}
-.corner-cards i:nth-child(4){background:var(--t);transform:rotate(22deg)}
-.corner-badge{
-  position:relative;z-index:2;margin-top:16px;
-  background:radial-gradient(circle at 35% 30%,#ff4d4d,#b81414);
-  border:3px solid #ffe033;border-radius:50%;padding:5px 14px;
-  transform:rotate(-12deg);box-shadow:0 6px 14px rgba(0,0,0,.78);
-  font-size:24px;font-weight:700;color:#ffe033;
-  -webkit-text-stroke:1.5px #1a0500;text-shadow:0 2px 0 #5e0808;
+button.hand-card:not(:disabled):hover{
+  transform:translateY(-22px) scale(1.08) rotate(0deg) !important;
+  z-index:30;margin-right:8px;
 }
 
-@media(max-width:640px){
-  .u-card,.card-back{width:54px;height:82px;border-width:3px;border-radius:9px}
-  .oval-val{font-size:25px}
-  .pip{font-size:11px}
+/* BIG 3D CIRCULAR ANU! / CATCH BUTTON (BOTTOM RIGHT LIKE UNO MOBILE) */
+.anu-call-wrap{flex:none;margin-bottom:2px;display:flex;align-items:center;justify-content:center}
+.anu-circle-btn{
+  width:78px;height:78px;border-radius:50%;border:4px solid #fffffe;
+  background:radial-gradient(circle at 35% 28%,#ff5e57,#d91616 65%,#8a0909);
+  box-shadow:0 6px 0 #590404,0 12px 24px rgba(0,0,0,.75),inset 0 3px 8px rgba(255,255,255,.45);
+  color:#ffe033;font-family:'Fredoka',sans-serif;font-weight:700;font-size:21px;
+  -webkit-text-stroke:1.3px #1a0500;text-shadow:0 2px 0 #4d0404;
+  transform:rotate(-8deg);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+  transition:transform .14s,filter .14s;
+}
+.anu-circle-btn small{font-size:9px;letter-spacing:.5px;color:#fffffe;-webkit-text-stroke:0;margin-top:2px}
+.anu-circle-btn:active{transform:rotate(-8deg) translateY(4px);box-shadow:0 2px 0 #590404}
+.anu-circle-btn.ready{
+  animation:anuPulse .85s ease-in-out infinite;
+  box-shadow:0 6px 0 #590404,0 0 0 5px #ffe033,0 0 28px 8px #ffca28;
+}
+.anu-circle-btn.catch-mode{
+  background:radial-gradient(circle at 35% 28%,#ffe047,#f57c00 68%,#9e3d00);
+  color:#fffffe;font-size:14px;
+  animation:anuPulse .7s ease-in-out infinite;
+  box-shadow:0 6px 0 #662400,0 0 0 5px #ff3d00,0 0 28px 8px #ff6d00;
+}
+@keyframes anuPulse{50%{transform:rotate(-8deg) scale(1.09)}}
+
+/* COMPACT LANDSCAPE PHONE TUNING */
+@media(max-height:460px){
+  .hud{padding:4px 10px 0}
+  .table-wrap{width:min(68vw,540px);height:54dvh}
+  .center-zone{transform:scale(.82)}
   .avatar-card{width:58px}
-  .av-pic{height:44px}
-  .corner-logo{display:none}
-  .table-wrap{width:92vw;height:42dvh}
-  .opp-fan-box{transform:scale(.72);transform-origin:left center}
-  .seat-top .opp-fan-box,.seat-right .opp-fan-box,.seat-tr .opp-fan-box{transform-origin:right center}
-  .seat-left{left:6px}
-  .seat-right{right:6px}
-  .seat-tl{left:6px}
-  .seat-tr{right:6px}
+  .av-pic{height:42px}
+  .av-name{font-size:9px}
+  .card-svg-wrap,button.hand-card{width:52px;height:76px}
+  .discard-pile{width:52px;height:76px}
+  .anu-circle-btn{width:64px;height:64px;font-size:17px;border-width:3px}
+  .seat-left{left:8px}
+  .seat-right{right:8px}
+  .seat-tl{left:12%}
+  .seat-tr{right:12%}
+}
+@media(max-width:520px) and (orientation:portrait){
+  .card-svg-wrap,button.hand-card{width:50px;height:74px}
+  .discard-pile{width:50px;height:74px}
+  .avatar-card{width:56px}
+  .av-pic{height:42px}
+  .opp-fan-box{transform:scale(.7);transform-origin:left center}
+  .seat-right .opp-fan-box,.seat-tr .opp-fan-box{transform-origin:right center}
+  .anu-circle-btn{width:60px;height:60px;font-size:16px;border-width:3px}
 }
 </style>
 </head>
@@ -432,7 +349,7 @@ button.u-card:not(:disabled):hover{
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-/* BLOCK PINCH-ZOOM & DOUBLE-TAP ZOOM ON MOBILE */
+/* BLOCK PINCH-ZOOM & MULTI-TOUCH ON MOBILE */
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
@@ -451,30 +368,31 @@ const AVATARS=[
   {tag:'linear-gradient(90deg,#3949ab,#5c6bc0)',body:'#42a5f5',eye:'#80deea'},
   {tag:'linear-gradient(90deg,#d81b60,#f06292)',body:'#ec407a',eye:'#fff59d'}
 ];
+const BOT_NAMES=['Bot Luna','Bot Dusty','Bot Pudding','Bot Rico'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
-$('#sparks').innerHTML=Array.from({length:18},(_,i)=>{
-  const l=(i*5.7)%100,d=6+(i%7)*1.4,dl=-(i*0.9);
+$('#sparks').innerHTML=Array.from({length:16},(_,i)=>{
+  const l=(i*6.3)%100,d=6+(i%7)*1.4,dl=-(i*0.9);
   return `<i style="left:${l}%;animation-duration:${d}s;animation-delay:${dl}s"></i>`;
 }).join('');
 
 let pid;
 try{pid=sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2))}catch(e){pid=Math.random().toString(36).slice(2)}
-let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null,muted=false;
+let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null,muted=false,botTimer=null,catchTimer=null;
 
 function home(msg=''){
   const r=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
   $('#app').innerHTML=`
   <div class="lobby">
     <div class="anu-emblem">ANU!</div>
-    <div class="sub">Game Kartu Multiplayer Bareng Teman</div>
-    ${msg?`<p style="color:#ff8a80;margin-bottom:10px;font-size:13px">${esc(msg)}</p>`:''}
+    <div class="sub">Game Kartu Multiplayer & Solo Bot (1–5 Pemain)</div>
+    ${msg?`<p style="color:#ff8a80;margin-bottom:9px;font-size:13px">${esc(msg)}</p>`:''}
     <input id="name" maxlength="12" placeholder="Nama kamu">
-    <button class="btn full" onclick="create()">Bikin room</button>
+    <button class="btn full" onclick="create()">Bikin Room</button>
     <div class="divider">atau gabung pakai kode</div>
     <input id="code" maxlength="5" placeholder="Kode room" value="${esc(r)}" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">
-    <button class="btn sec full" onclick="join()">Gabung</button>
+    <button class="btn sec full" onclick="join()">Gabung Room</button>
   </div>`;
 }
 function myName(){
@@ -483,7 +401,19 @@ function myName(){
   return n;
 }
 function wait(t){
-  $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:18px 0">${t}</p><button class="btn sec" onclick="location.reload()">Batal</button></div>`;
+  $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:16px 0">${t}</p><button class="btn sec" onclick="location.reload()">Batal</button></div>`;
+}
+
+/* FULLSCREEN & LANDSCAPE LOCK HELPER */
+async function toggleLandscape(){
+  try{
+    if(!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+      if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});
+    }else{
+      await document.exitFullscreen();
+    }
+  }catch(e){}
 }
 
 /* MQTT MULTIPLAYER ENGINE */
@@ -493,7 +423,7 @@ function net(willTopic,will,subs,onMsg,onReady){
   mq.on('message',(t,m)=>{try{onMsg(JSON.parse(m.toString()))}catch(e){console.error(e)}});
 }
 const pub=(t,o)=>mq.publish(t,JSON.stringify(o),{qos:1});
-function fail(msg){mq.end(true);isHost=false;V=null;home(msg)}
+function fail(msg){clearTimeout(botTimer);clearTimeout(catchTimer);if(mq)mq.end(true);isHost=false;V=null;home(msg)}
 
 function create(){
   const name=myName();if(!name)return;
@@ -516,7 +446,12 @@ function create(){
 function addPlayer(c,d){
   const old=P.find(p=>p.pid===d.pid);
   if(old){old.conn=c;old.off=false;return sync()}
-  if(G||P.length>=5){c.send({t:'no',why:G?'Game sudah mulai':'Room penuh (maks. 5)'});return}
+  if(G){c.send({t:'no',why:'Game sudah mulai'});return}
+  if(P.length>=5){
+    const botIdx=P.findIndex(p=>p.isBot);
+    if(botIdx>0)P.splice(botIdx,1);
+    else{c.send({t:'no',why:'Room penuh (maks. 5)'});return}
+  }
   P.push({pid:String(d.pid),name:String(d.name).slice(0,12),conn:c,hand:[]});
   sync();
 }
@@ -524,6 +459,19 @@ function drop(c){
   const p=P.find(x=>x.conn===c);if(!p)return;
   if(G)p.off=true;else P.splice(P.indexOf(p),1);
   sync();
+}
+function addBot(){
+  if(!isHost||G||P.length>=5)return;
+  const used=new Set(P.map(p=>p.name));
+  const bName=BOT_NAMES.find(n=>!used.has(n))||('Bot '+(P.length));
+  P.push({pid:'bot-'+Math.random().toString(36).slice(2,7),name:bName,hand:[],isBot:true});
+  sync();
+}
+function removeBot(){
+  if(!isHost||G)return;
+  for(let i=P.length-1;i>=1;i--){
+    if(P[i].isBot){P.splice(i,1);return sync()}
+  }
 }
 function join(){
   const name=myName();if(!name)return;
@@ -541,7 +489,7 @@ function join(){
   setTimeout(()=>{if(!V)fail('Room ga ketemu. Cek kodenya dan pastikan host masih buka game.')},12000);
 }
 
-/* GAME LOGIC */
+/* GAME LOGIC & BOT ENGINE */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeDeck(){
   const d=[];
@@ -554,6 +502,7 @@ function makeDeck(){
   return shuffle(d);
 }
 function start(){
+  clearTimeout(botTimer);clearTimeout(catchTimer);
   P=P.filter(p=>!p.off);
   if(P.length<2){G=null;return sync()}
   const deck=makeDeck();
@@ -620,8 +569,46 @@ function act(i,m){
   else return;
   sync();
 }
+function scheduleBot(){
+  clearTimeout(botTimer);clearTimeout(catchTimer);
+  if(!isHost||!G||G.win!==null)return;
+  if(G.vuln!==null){
+    const catcher=P.findIndex((p,idx)=>p.isBot&&idx!==G.vuln);
+    if(catcher!==-1){
+      catchTimer=setTimeout(()=>{
+        if(G&&G.win===null&&G.vuln!==null&&G.vuln!==catcher)act(catcher,{t:'catch'});
+      },2000);
+    }
+  }
+  const cur=P[G.turn];
+  if(cur&&cur.isBot){
+    botTimer=setTimeout(()=>runBot(G.turn),G.drawn!==null?850:1200);
+  }
+}
+function runBot(idx){
+  if(!isHost||!G||G.win!==null||G.turn!==idx)return;
+  const b=P[idx];if(!b||!b.isBot)return;
+  const playable=b.hand.filter(c=>canPlay(c,b.hand)&&(G.drawn===null||c.id===G.drawn));
+  if(playable.length){
+    const prio=c=>('+2'===c.v||'+4'===c.v?3:'⊘⇄'.includes(c.v)?2:c.c==='w'?0:1);
+    playable.sort((a,z)=>prio(z)-prio(a));
+    const pick=playable[0];
+    if(b.hand.length===2&&!b.said)act(idx,{t:'anu'});
+    let color;
+    if(pick.c==='w'){
+      const cnt={r:0,t:0,m:0,u:0};
+      b.hand.forEach(x=>{if(cnt[x.c]!==undefined)cnt[x.c]++});
+      color=Object.entries(cnt).sort((a,z)=>z[1]-a[1])[0][0];
+    }
+    act(idx,{t:'play',id:pick.id,color});
+  }else if(G.drawn===null){
+    act(idx,{t:'draw'});
+  }else{
+    act(idx,{t:'pass'});
+  }
+}
 function view(i){
-  const v={t:'state',code,you:i,players:P.map(p=>({name:p.name,n:p.hand.length,off:p.off,said:p.said}))};
+  const v={t:'state',code,you:i,players:P.map(p=>({name:p.name,n:p.hand.length,off:p.off,said:p.said,isBot:!!p.isBot}))};
   if(G)Object.assign(v,{
     started:true,top:G.pile[G.pile.length-1],recent:G.pile.slice(-4),
     color:G.color,turn:G.turn,dir:G.dir,drawn:G.drawn,vuln:G.vuln,win:G.win,msg:G.msg,
@@ -631,7 +618,7 @@ function view(i){
 }
 function sync(){
   P.forEach((p,i)=>{if(i&&p.conn&&p.conn.open)p.conn.send(view(i))});
-  V=view(0);render();
+  V=view(0);render();scheduleBot();
 }
 function send(m){isHost?act(0,m):conn.send(m)}
 
@@ -661,10 +648,68 @@ function showEmote(idx,e){
   el.appendChild(d);
 }
 
-/* CHARACTER PORTRAITS & CARD ART */
+/* PURE SVG CARD & TABLE ART (ANTI-DARK-MODE SAFE) */
+function backSvg(){
+  return `<svg viewBox="0 0 72 106">
+    <rect x="1.5" y="1.5" width="69" height="103" rx="10" fill="#181822" stroke="#f8fafc" stroke-width="3.5"/>
+    <ellipse cx="36" cy="53" rx="28" ry="20" transform="rotate(-28 36 53)" fill="#e62e2d" stroke="#ffe033" stroke-width="2.5"/>
+    <text x="36" y="54" text-anchor="middle" dominant-baseline="central" transform="rotate(-14 36 53)"
+      font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#ffe033" stroke="#1a0500" stroke-width="1" paint-order="stroke">ANU</text>
+  </svg>`;
+}
+function miniBackSvg(rot){
+  return `<svg class="mini-svg" style="transform:rotate(${rot}deg)" viewBox="0 0 36 54">
+    <rect x="1" y="1" width="34" height="52" rx="5" fill="#161620" stroke="#f8fafc" stroke-width="2.2"/>
+    <ellipse cx="18" cy="27" rx="13" ry="9" transform="rotate(-28 18 27)" fill="#e62e2d" stroke="#ffe033" stroke-width="1.2"/>
+    <text x="18" y="27.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-14 18 27)"
+      font-family="Fredoka,sans-serif" font-weight="700" font-size="8.5" fill="#ffe033">ANU</text>
+  </svg>`;
+}
+function cardSvg(c){
+  const fillMap={r:'#e62e2d',t:'#1589f0',m:'#f7c316',u:'#2eb844',w:'#22222c'};
+  const bg=fillMap[c.c]||'#22222c';
+  const isW=c.c==='w';
+  const centerArt=isW?`
+    <g transform="rotate(-28 36 53)">
+      <path d="M36,53 L36,33 A24,20 0 0,1 60,53 Z" fill="#1589f0"/>
+      <path d="M36,53 L60,53 A24,20 0 0,1 36,73 Z" fill="#f7c316"/>
+      <path d="M36,53 L36,73 A24,20 0 0,1 12,53 Z" fill="#2eb844"/>
+      <path d="M36,53 L12,53 A24,20 0 0,1 36,33 Z" fill="#e62e2d"/>
+      <ellipse cx="36" cy="53" rx="24" ry="20" fill="none" stroke="#f8fafc" stroke-width="2.2"/>
+    </g>
+    <text x="36" y="54" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="${c.v==='+4'?24:22}" fill="#fffffe" stroke="#111116" stroke-width="3" paint-order="stroke">${c.v}</text>
+  `:`
+    <ellipse cx="36" cy="53" rx="28" ry="21" transform="rotate(-28 36 53)" fill="#fffffe"/>
+    <text x="36" y="54" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="${c.v.length>1?28:35}" fill="${bg}" stroke="#111116" stroke-width="2.6" paint-order="stroke">${c.v}</text>
+  `;
+  return `<svg viewBox="0 0 72 106">
+    <rect x="1.5" y="1.5" width="69" height="103" rx="10" fill="${bg}" stroke="#f8fafc" stroke-width="3.5"/>
+    <rect x="5" y="5" width="62" height="96" rx="7" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+    ${centerArt}
+    <text x="11" y="14" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="13" fill="#fffffe" stroke="#111116" stroke-width="2" paint-order="stroke">${c.v}</text>
+    <text x="61" y="92" text-anchor="middle" dominant-baseline="central" transform="rotate(180 61 92)" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="13" fill="#fffffe" stroke="#111116" stroke-width="2" paint-order="stroke">${c.v}</text>
+  </svg>`;
+}
+function tableSvg(theme){
+  const wedges=Array.from({length:12},(_,i)=>{
+    const a1=(i*30)*Math.PI/180,a2=((i+1)*30)*Math.PI/180;
+    const x1=100+100*Math.cos(a1),y1=100+100*Math.sin(a1);
+    const x2=100+100*Math.cos(a2),y2=100+100*Math.sin(a2);
+    return `<path d="M100,100 L${x1.toFixed(1)},${y1.toFixed(1)} A100,100 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${i%2?theme.tL:theme.tM}"/>`;
+  }).join('');
+  return `<svg class="table-svg" viewBox="0 0 200 200">
+    ${wedges}
+    <circle cx="100" cy="100" r="98" fill="none" stroke="${theme.tD}" stroke-width="10" opacity=".45"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,254,.35)" stroke-width="2"/>
+  </svg>`;
+}
 function botSvg(idx){
   const a=AVATARS[idx%AVATARS.length];
-  return `<svg viewBox="0 0 64 64" width="54" height="54">
+  return `<svg viewBox="0 0 64 64" width="48" height="48">
     <line x1="32" y1="6" x2="32" y2="15" stroke="#455a64" stroke-width="3" stroke-linecap="round"/>
     <circle cx="32" cy="6" r="4" fill="${a.eye}"/>
     <rect x="14" y="15" width="36" height="26" rx="9" fill="${a.body}" stroke="#263238" stroke-width="2.5"/>
@@ -672,10 +717,9 @@ function botSvg(idx){
     <circle cx="26" cy="27.5" r="3.2" fill="${a.eye}"/>
     <circle cx="38" cy="27.5" r="3.2" fill="${a.eye}"/>
     <path d="M18 43h28l4 17H14z" fill="${a.body}" stroke="#263238" stroke-width="2.5" stroke-linejoin="round"/>
-    <circle cx="32" cy="51" r="4" fill="#fff8"/>
+    <circle cx="32" cy="51" r="4" fill="#fffffe" opacity=".6"/>
   </svg>`;
 }
-
 function avatarHtml(p,idx,isTurn,isSelf){
   const a=AVATARS[idx%AVATARS.length];
   return `
@@ -686,18 +730,10 @@ function avatarHtml(p,idx,isTurn,isSelf){
     <div class="av-badge">${p.n}</div>
   </div>`;
 }
-
-function cardInner(c){
-  if(c.c==='w'){
-    return `<span class="pip tl">${c.v}</span><div class="oval"><div class="wild-oval"><span>${c.v==='+4'?'+4':'✦'}</span></div></div><span class="pip br">${c.v}</span>`;
-  }
-  return `<span class="pip tl">${c.v}</span><div class="oval"><span class="oval-val">${c.v}</span></div><span class="pip br">${c.v}</span>`;
-}
-
 function seatLayout(count){
   if(count===1)return['seat-top'];
   if(count===2)return['seat-left','seat-right'];
-  if(count===3)return['seat-left','seat-tr','seat-right'];
+  if(count===3)return['seat-left','seat-top','seat-right'];
   return['seat-left','seat-tl','seat-tr','seat-right'];
 }
 
@@ -705,26 +741,31 @@ function render(){
   const s=V;sound(s);
   const theme=s.started?COL[s.color]:COL.r;
   const rStyle=document.documentElement.style;
-  rStyle.setProperty('--t-light',theme.tL);
-  rStyle.setProperty('--t-mid',theme.tM);
-  rStyle.setProperty('--t-dark',theme.tD);
-  rStyle.setProperty('--theme-glow',theme.glow);
+  rStyle.setProperty('--glow',theme.glow);
   rStyle.setProperty('--bg1',theme.bg1);
   rStyle.setProperty('--bg2',theme.bg2);
 
   /* LOBBY */
   if(!s.started){
-    const chips=s.players.map((p,i)=>`<div class="wait-chip">${esc(p.name)}${i===s.you?' (kamu)':''}${p.off?' (putus)':''}</div>`).join('');
+    const botCount=s.players.filter(p=>p.isBot).length;
+    const chips=s.players.map((p,i)=>`<div class="wait-chip">${p.isBot?'🤖 ':''}${esc(p.name)}${i===s.you?' (kamu)':''}${p.off?' (putus)':''}</div>`).join('');
     $('#app').innerHTML=`
     <div class="lobby">
       <div class="anu-emblem">ANU!</div>
-      <p style="font-size:13px;color:#ffdca8">Kode room</p>
-      <div style="font-size:34px;font-weight:700;letter-spacing:5px;color:#ffe033;margin:2px 0 10px">${s.code}</div>
-      <button class="btn sec sm" onclick="copyLink(this)">Salin link undangan</button>
+      <p style="font-size:12px;color:#ffdca8">Kode Room</p>
+      <div style="font-size:30px;font-weight:700;letter-spacing:5px;color:#ffe033;margin:2px 0 8px">${s.code}</div>
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:4px">
+        <button class="btn sec sm" onclick="copyLink(this)">Salin Link</button>
+        <button class="btn sec sm" onclick="toggleLandscape()">⛶ Layar Penuh</button>
+      </div>
       <div class="wait-list">${chips}</div>
-      ${isHost
-        ? `<button class="btn full" onclick="start()" ${s.players.length<2?'disabled':''}>Mulai (${s.players.length}/5)</button>`
-        : '<p style="color:#ffdca8;font-size:14px">Menunggu host mulai…</p>'}
+      ${isHost?`
+        <div class="bot-bar">
+          <button class="btn sec sm" onclick="addBot()" ${s.players.length>=5?'disabled':''}>+ Tambah Bot</button>
+          <button class="btn red sm" onclick="removeBot()" ${botCount===0?'disabled':''}>- Hapus Bot</button>
+        </div>
+        <button class="btn full" onclick="start()" ${s.players.length<2?'disabled':''}>Mulai Main (${s.players.length}/5)</button>
+      `:'<p style="color:#ffdca8;font-size:13px">Menunggu host memulai game…</p>'}
     </div>`;
     return;
   }
@@ -741,11 +782,8 @@ function render(){
   }
   const posList=seatLayout(opps.length);
   const oppsHtml=opps.map((p,k)=>{
-    const cnt=Math.min(p.n,11);
-    const fan=Array.from({length:cnt},(_,j)=>{
-      const rot=(j-(cnt-1)/2)*3.2;
-      return `<div class="mini-back" style="transform:rotate(${rot}deg)"><span>ANU</span></div>`;
-    }).join('');
+    const cnt=Math.min(p.n,10);
+    const fan=Array.from({length:cnt},(_,j)=>miniBackSvg((j-(cnt-1)/2)*3.4)).join('');
     return `
     <div class="opp-seat ${posList[k]} ${p.off?'off':''}">
       ${avatarHtml(p,p.idx,s.turn===p.idx,false)}
@@ -761,31 +799,37 @@ function render(){
     const isTop=idx===recent.length-1;
     const rot=isTop?-4:((c.id*31)%34)-17;
     const ox=isTop?0:((c.id%3)-1)*5;
-    return `<div class="u-card ${c.c}" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx+1}">${cardInner(c)}</div>`;
+    return `<div class="pile-item" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx+1}">${cardSvg(c)}</div>`;
   }).join('');
 
-  /* RESPONSIVE CARD OVERLAP SO HAND NEVER OVERFLOWS PHONE SCREEN */
+  /* RESPONSIVE CURVED HAND FAN */
   const hLen=s.hand.length;
-  const isMob=window.innerWidth<=640;
-  const cardW=isMob?54:72;
-  const availW=Math.min(window.innerWidth-(isMob?92:230),760);
-  const stepW=hLen>1?Math.min(cardW-(isMob?16:14),Math.max(16,(availW-cardW)/(hLen-1))):cardW;
+  const isCompact=window.innerHeight<=460||window.innerWidth<=520;
+  const cardW=isCompact?52:68;
+  const availW=Math.min(window.innerWidth-(isCompact?165:250),760);
+  const stepW=hLen>1?Math.min(cardW-(isCompact?14:12),Math.max(15,(availW-cardW)/(hLen-1))):cardW;
   const ml=Math.round(stepW-cardW);
 
   const handHtml=s.hand.map((c,idx)=>{
     const ang=hLen>1?(idx-(hLen-1)/2)*Math.min(3.2,22/hLen):0;
-    return `<button class="u-card ${c.c}" style="margin-left:${ml}px;transform:rotate(${ang}deg)${c.ok&&s.win===null?' translateY(-12px)':''}" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${cardInner(c)}</button>`;
+    const archY=hLen>1?Math.abs(idx-(hLen-1)/2)*1.2:0;
+    const lift=c.ok&&s.win===null?-10:0;
+    return `<button class="hand-card" style="margin-left:${ml}px;transform:translateY(${lift+archY}px) rotate(${ang}deg)" ${c.ok&&s.win===null?'':'disabled'} onclick="play(${c.id},'${c.c}')">${cardSvg(c)}</button>`;
   }).join('');
 
   const pieStyle=wild!==null&&mine?'display:flex':'display:none';
+  const canCatch=s.vuln!==null&&s.vuln!==s.you&&s.win===null;
+  const canAnu=me.n<=2&&s.win===null;
 
   $('#app').innerHTML=`
   <div class="hud">
     <div class="hud-group">
-      <div class="pill">Room: <b>${s.code}</b> <button class="icon-btn" onclick="copyLink(this)" style="padding:2px 8px">Salin</button></div>
+      <div class="pill">Room: <b>${s.code}</b> <button class="icon-btn" onclick="copyLink(this)" style="padding:1px 7px">Salin</button></div>
+      <span class="rotate-tip" onclick="toggleLandscape()">📱 Putar Layar</span>
     </div>
     <div class="hud-group">
-      ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:15px;padding:3px 7px">${e}</button>`).join('')}
+      ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:14px;padding:2px 6px">${e}</button>`).join('')}
+      <button class="icon-btn" onclick="toggleLandscape()" title="Layar Penuh Landscape">⛶</button>
       <button class="icon-btn" onclick="muted=!muted;render()">${muted?'🔇':'🔊'}</button>
     </div>
   </div>
@@ -794,21 +838,22 @@ function render(){
     ${oppsHtml}
     <div class="table-wrap">
       <div class="table-3d">
+        ${tableSvg(theme)}
         <svg class="arrows-svg ${s.dir<0?'rev':''}" viewBox="0 0 200 200">
           <defs>
             <marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,255,254,0.5)"/>
+              <path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,255,254,0.52)"/>
             </marker>
           </defs>
-          <path d="M 38 72 A 70 70 0 0 1 162 72" fill="none" stroke="rgba(255,255,254,0.4)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
-          <path d="M 162 128 A 70 70 0 0 1 38 128" fill="none" stroke="rgba(255,255,254,0.4)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
+          <path d="M 38 72 A 70 70 0 0 1 162 72" fill="none" stroke="rgba(255,255,254,0.42)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
+          <path d="M 162 128 A 70 70 0 0 1 38 128" fill="none" stroke="rgba(255,255,254,0.42)" stroke-width="11" stroke-linecap="round" marker-end="url(#ah)"/>
         </svg>
       </div>
 
       <div class="center-zone">
         <button class="draw-pile ${mustDraw?'pulse':''}" onclick="send({t:'draw'})" ${canDraw?'':'disabled'} title="Ambil kartu">
-          ${mustDraw?'<div class="deck-aura"></div>':''}
-          <div class="card-back"><div class="oval"><span class="oval-logo">ANU</span></div></div>
+          ${mustDraw?`<svg class="deck-aura" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffe033" opacity=".88"/><circle cx="50" cy="50" r="34" fill="#fffffe" opacity=".75"/></svg>`:''}
+          <div class="card-svg-wrap">${backSvg()}</div>
         </button>
         <div class="discard-pile">${pileHtml}</div>
 
@@ -845,16 +890,15 @@ function render(){
         <span class="msg-txt">${esc(s.msg)}</span>
         ${s.win!==null&&isHost?'<button class="btn sm" onclick="start()">Main lagi</button>':''}
         ${mine&&s.drawn!==null&&s.win===null?'<button class="btn sec sm" onclick="send({t:\'pass\'})">Lewati</button>':''}
-        ${me.n<=2&&s.win===null?'<button class="btn red sm" onclick="send({t:\'anu\'})">ANU!</button>':''}
-        ${s.vuln!==null&&s.vuln!==s.you&&s.win===null?'<button class="btn sm" onclick="send({t:\'catch\'})">Tangkap, dia lupa ANU!</button>':''}
-        ${isHost&&s.players[s.turn].off&&s.win===null?'<button class="btn sec sm" onclick="skipOff()">Lewati yang putus</button>':''}
+        ${isHost&&s.players[s.turn].off&&s.win===null?'<button class="btn sec sm" onclick="skipOff()">Lewati Putus</button>':''}
       </div>
       <div class="my-hand">${handHtml}</div>
     </div>
 
-    <div class="corner-logo">
-      <div class="corner-cards"><i></i><i></i><i></i><i></i></div>
-      <div class="corner-badge">ANU</div>
+    <div class="anu-call-wrap">
+      ${canCatch
+        ? `<button class="anu-circle-btn catch-mode" onclick="send({t:'catch'})">TANGKAP!<small>+2 LUPA ANU</small></button>`
+        : `<button class="anu-circle-btn ${canAnu?'ready':''}" onclick="send({t:'anu'})">ANU!</button>`}
     </div>
   </div>`;
 }
