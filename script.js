@@ -65,7 +65,7 @@ function splash() {
       </svg>
       Ketuk untuk Mulai
     </button>
-    <div class="splash-hint">Otomatis layar penuh &amp; miring (otakny)</div>
+    <div class="splash-hint">WAJIB Layar Miring &amp; Klik agar full screen </div>
   </div>`;
 }
 
