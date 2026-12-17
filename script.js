@@ -1,4 +1,4 @@
-* BLOCK PINCH-ZOOM & MULTI-TOUCH ON MOBILE */
+/* BLOCK PINCH-ZOOM & MULTI-TOUCH ON MOBILE */
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('touchmove', e => {
   if (e.touches.length > 1) e.preventDefault();
