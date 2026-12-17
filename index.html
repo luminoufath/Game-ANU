@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ANU! - Game Kartu Bareng Teman</title>
+<title>ANU! - Game Kartu Judol</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -499,7 +499,7 @@ function splash(){
       </svg>
       Ketuk untuk Mulai
     </button>
-    <div class="splash-hint">Otomatis layar penuh &amp; kunci miring</div>
+    <div class="splash-hint">Otomatis layar penuh &amp; Miring (otaknya)</div>
   </div>`;
 }
 
@@ -530,7 +530,7 @@ function home(msg=''){
   $('#app').innerHTML=`
   <div class="lobby">
     <div class="anu-emblem">ANU!</div>
-    <div class="sub">Game Kartu Bareng Teman (1–5 Pemain)</div>
+    <div class="sub">Game Kartu Judi (tapi boong)</div>
     ${msg?`<p style="color:#ff8a80;margin-bottom:8px;font-size:13px">${esc(msg)}</p>`:''}
     <input id="name" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}">
     <div class="menu-btns">
