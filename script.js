@@ -65,7 +65,7 @@ function splash() {
       </svg>
       Ketuk untuk Mulai
     </button>
-    <div class="splash-hint">Otomatis layar penuh &amp; kunci miring</div>
+    <div class="splash-hint">Otomatis layar penuh &amp; miring (otakny)</div>
   </div>`;
 }
 
@@ -96,7 +96,7 @@ function home(msg = '') {
   $('#app').innerHTML = `
   <div class="lobby">
     <div class="anu-emblem">ANU!</div>
-    <div class="sub">Game Kartu Bareng Teman (1–5 Pemain)</div>
+    <div class="sub">Game Kartu Judi (tapi boong)</div>
     ${msg ? `<p class="lobby-error">${esc(msg)}</p>` : ''}
     <input id="name" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}">
     <div class="menu-btns">
