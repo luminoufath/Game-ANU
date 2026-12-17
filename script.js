@@ -1,4 +1,4 @@
-/* BLOCK PINCH-ZOOM & MULTI-TOUCH ON MOBILE */
+* BLOCK PINCH-ZOOM & MULTI-TOUCH ON MOBILE */
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('touchmove', e => {
   if (e.touches.length > 1) e.preventDefault();
@@ -132,6 +132,8 @@ function backToMenu() {
   clearTimeout(botTimer);
   clearTimeout(catchTimer);
   clearTimeout(connTimer);
+  clearTimeout(spinTimer);
+  removeSpinOverlay();
   if (mq) {
     try { mq.end(true); } catch (e) {}
   }
@@ -185,6 +187,8 @@ function fail(msg, toJoin = false) {
   clearTimeout(botTimer);
   clearTimeout(catchTimer);
   clearTimeout(connTimer);
+  clearTimeout(spinTimer);
+  removeSpinOverlay();
   if (mq) {
     try { mq.end(true); } catch (e) {}
   }
@@ -299,6 +303,8 @@ function join() {
       showEmote(d.idx, d.e);
       return;
     }
+    if (d.t === 'spinGo') { startSpinAnim(d.idx); return; }
+    if (d.t === 'peekRes') { showPeekPopup(d.name, d.cards); return; }
     clearTimeout(connTimer);
     V = d;
     render();
@@ -338,6 +344,8 @@ function makeDeck() {
 function start() {
   clearTimeout(botTimer);
   clearTimeout(catchTimer);
+  clearTimeout(spinTimer);
+  removeSpinOverlay();
   P = P.filter(p => !p.off);
   if (P.length < 2) {
     G = null;
@@ -347,12 +355,21 @@ function start() {
   P.forEach(p => {
     p.hand = deck.splice(0, 7);
     p.said = false;
+    p.spinUsed = false;
+    p.spinReward = null;
   });
   const k = deck.findIndex(c => c.c !== 'w' && c.v.length === 1 && !'⊘⇄'.includes(c.v));
   const first = deck.splice(k, 1)[0];
   wild = null;
-  G = { deck, pile: [first], color: first.c, turn: 0, dir: 1, drawn: null, vuln: null, win: null, msg: 'Game dimulai' };
+  G = { deck, pile: [first], color: first.c, turn: 0, dir: 1, drawn: null, vuln: null, win: null, msg: 'Game dimulai', nextId: 200, spinReady: false };
   sync();
+  spinTimer = setTimeout(() => {
+    if (G && G.win === null) {
+      G.spinReady = true;
+      G.msg = '🎰 Roulette Bonus terbuka!';
+      sync();
+    }
+  }, 10000);
 }
 
 const nextIdx = s => ((G.turn + G.dir * s) % P.length + P.length) % P.length;
@@ -400,6 +417,29 @@ function act(i, m) {
     give(G.vuln, 2);
     G.msg = P[G.vuln].name + ' lupa bilang ANU, ambil 2';
     G.vuln = null;
+    return sync();
+  }
+  if (m.t === 'spin') {
+    if (!G.spinReady || p.spinUsed || p.isBot) return;
+    const idx = Math.random() * SPIN_ITEMS.length | 0;
+    p.spinUsed = true;
+    p.spinReward = SPIN_ITEMS[idx].key;
+    sendSpinTo(i, { t: 'spinGo', idx });
+    return sync();
+  }
+  if (m.t === 'spinDone') {
+    if (!p.spinReward || p.spinReward === 'peek') return;
+    const key = p.spinReward;
+    p.spinReward = null;
+    return applySpinReward(i, key);
+  }
+  if (m.t === 'peek') {
+    if (p.spinReward !== 'peek') return;
+    const target = Number(m.target);
+    if (!Number.isInteger(target) || target < 0 || target >= P.length || target === i) return;
+    p.spinReward = null;
+    G.msg = p.name + ' mengintip kartu ' + P[target].name + '!';
+    sendSpinTo(i, { t: 'peekRes', name: P[target].name, cards: P[target].hand });
     return sync();
   }
   if (i !== G.turn) return;
@@ -522,6 +562,8 @@ function view(i) {
       vuln: G.vuln,
       win: G.win,
       msg: G.msg,
+      spinReady: G.spinReady,
+      canSpin: !!(G.spinReady && !P[i].spinUsed && !P[i].isBot),
       ranks: G.win !== null ? buildRanks() : null,
       hand: P[i].hand.map(c => ({
         ...c,
@@ -888,6 +930,16 @@ function render() {
     </div>
   </div>
   ${rankModalHtml}`;
+
+  if (!s.started || s.win !== null) {
+    spinPrompted = false;
+    removeSpinOverlay();
+  } else if (!s.spinReady) {
+    spinPrompted = false;
+  } else if (s.canSpin && !spinPrompted) {
+    spinPrompted = true;
+    openSpinModal();
+  }
 }
 
 addEventListener('resize', () => { if (V) render(); });
@@ -922,6 +974,183 @@ function copyLink(b) {
     b.textContent = 'Link tersalin!';
     setTimeout(() => b.textContent = old, 1500);
   }, () => prompt('Salin link ini', url));
+}
+
+/* === ROULETTE SPIN BONUS (1x PER GAME, MUNCUL SETELAH 10 DETIK) === */
+const SPIN_ITEMS = [
+  { key: '+2',   label: '+2 Acak',       short: '🃏<br>+2',    bg: '#e62e2d' },
+  { key: '+4',   label: 'Kartu +4',      short: '🌈<br>+4',    bg: '#2b2b38' },
+  { key: 'wild', label: 'Ganti Warna',   short: '🎨<br>Warna', bg: '#8e24aa' },
+  { key: 'skip', label: 'Block (⊘)',     short: '⊘<br>Block',  bg: '#1589f0' },
+  { key: 'rev',  label: 'Putar Arah',    short: '⇄<br>Putar',  bg: '#2eb844' },
+  { key: 'peek', label: 'Intip Kartu',   short: '👁️<br>Intip', bg: '#f57c00' },
+  { key: 'foto', label: 'Foto Bidadari', short: '😇<br>Foto',  bg: '#d81b60' }
+];
+
+// Ganti dengan nama file foto yang diupload (mis. 'bidadari.jpg') atau link URL gambar langsung
+const TROLL_IMG = 'bidadari.jpg';
+
+let spinTimer = null, spinAnimTimer = null, spinBusy = false, spinPrompted = false;
+
+function removeSpinOverlay() {
+  clearTimeout(spinAnimTimer);
+  spinBusy = false;
+  const el = document.getElementById('spin-overlay');
+  if (el) el.remove();
+}
+
+function sendSpinTo(i, obj) {
+  if (i === 0) {
+    if (obj.t === 'spinGo') startSpinAnim(obj.idx);
+    if (obj.t === 'peekRes') showPeekPopup(obj.name, obj.cards);
+  } else if (P[i] && P[i].conn && P[i].conn.open) {
+    P[i].conn.send(obj);
+  }
+}
+
+function applySpinReward(i, key) {
+  const p = P[i];
+  if (!p) return;
+  const cols = ['r', 't', 'm', 'u'];
+  const rc = cols[Math.random() * 4 | 0];
+  const cardMap = {
+    '+2':   { c: rc,  v: '+2' },
+    '+4':   { c: 'w', v: '+4' },
+    'wild': { c: 'w', v: '✦'  },
+    'skip': { c: rc,  v: '⊘'  },
+    'rev':  { c: rc,  v: '⇄'  }
+  };
+  if (cardMap[key]) {
+    p.hand.push({ id: G.nextId++, ...cardMap[key] });
+    p.said = false;
+    if (G.vuln === i) G.vuln = null;
+    G.msg = p.name + ' dapat ' + cardMap[key].v + ' dari Spin!';
+    sync();
+  } else if (key === 'foto') {
+    G.msg = p.name + ' kena ZONK: Foto Bidadari! 😭';
+    sync();
+  }
+}
+
+function openSpinModal(force = false) {
+  if (!V || !V.started || V.win !== null || (!force && !V.canSpin) || document.getElementById('spin-overlay')) return;
+  const seg = 360 / SPIN_ITEMS.length;
+  const stops = SPIN_ITEMS.map((it, k) => `${it.bg} ${(k * seg).toFixed(2)}deg ${((k + 1) * seg).toFixed(2)}deg`).join(',');
+  const labels = SPIN_ITEMS.map((it, k) =>
+    `<div class="spin-lbl" style="--ang:${((k + 0.5) * seg).toFixed(2)}deg">${it.short}</div>`
+  ).join('');
+
+  const ov = document.createElement('div');
+  ov.id = 'spin-overlay';
+  ov.className = 'spin-overlay';
+  ov.innerHTML = `
+    <div class="spin-box">
+      <div class="spin-title">🎰 SPIN BONUS (1x)</div>
+      <div class="spin-wheel-wrap">
+        <div class="spin-pointer">▼</div>
+        <div class="spin-wheel" id="spin-wheel" style="background:conic-gradient(${stops})">${labels}</div>
+        <div class="spin-hub">ANU</div>
+      </div>
+      <div class="spin-info" id="spin-info">Sekali per game! Tekan tombol buat muter.</div>
+      <div class="spin-actions" id="spin-actions">
+        <button class="btn" onclick="this.disabled=true;send({t:'spin'})">PUTAR SEKARANG!</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+}
+
+function startSpinAnim(idx) {
+  if (spinBusy) return;
+  spinBusy = true;
+  if (!document.getElementById('spin-overlay')) openSpinModal(true);
+  const wheel = document.getElementById('spin-wheel');
+  const info = document.getElementById('spin-info');
+  const actions = document.getElementById('spin-actions');
+  if (!wheel) { spinBusy = false; return; }
+  actions.innerHTML = '<button class="btn" disabled>Sedang berputar…</button>';
+  info.textContent = 'Semoga hoki…';
+
+  const seg = 360 / SPIN_ITEMS.length;
+  const target = 360 * 5 + (360 - (idx + 0.5) * seg);
+  void wheel.offsetWidth;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      wheel.style.transform = `rotate(${target.toFixed(2)}deg)`;
+    });
+  });
+
+  spinAnimTimer = setTimeout(() => {
+    const item = SPIN_ITEMS[idx];
+    spinBusy = false;
+    if (item.key === 'peek') {
+      beep(660, 880, 1100);
+      showPeekPicker();
+    } else if (item.key === 'foto') {
+      send({ t: 'spinDone' });
+      beep(240, 200, 160);
+      showFotoTroll();
+    } else {
+      send({ t: 'spinDone' });
+      beep(523, 659, 784);
+      info.innerHTML = `Kamu dapat: <b>${esc(item.label)}</b>!`;
+      actions.innerHTML = '<button class="btn" onclick="removeSpinOverlay()">Ambil &amp; Tutup</button>';
+    }
+  }, 4200);
+}
+
+function showPeekPicker() {
+  const info = document.getElementById('spin-info');
+  const actions = document.getElementById('spin-actions');
+  if (!info || !actions || !V) return;
+  info.textContent = 'Pilih pemain yang mau diintip kartunya:';
+  const btns = V.players
+    .map((p, idx) => idx === V.you ? '' : `<button class="btn sec sm" onclick="send({t:'peek',target:${idx}})">${esc(p.name)} (${p.n})</button>`)
+    .join('');
+  actions.innerHTML = btns
+    ? `<div class="peek-btns">${btns}</div>`
+    : '<button class="btn" onclick="removeSpinOverlay()">Tutup</button>';
+}
+
+function showPeekPopup(name, cards) {
+  const ov = document.getElementById('spin-overlay') || (() => {
+    const d = document.createElement('div');
+    d.id = 'spin-overlay';
+    d.className = 'spin-overlay';
+    document.body.appendChild(d);
+    return d;
+  })();
+  const cardsHtml = cards.map(c => `<div class="peek-card">${cardSvg(c)}</div>`).join('');
+  ov.innerHTML = `
+    <div class="spin-box">
+      <div class="spin-title">👁️ Kartu ${esc(name)}</div>
+      <div class="peek-grid">${cardsHtml || '<p>Kartu habis!</p>'}</div>
+      <div class="spin-actions">
+        <button class="btn" onclick="removeSpinOverlay()">Tutup</button>
+      </div>
+    </div>`;
+}
+
+function showFotoTroll() {
+  const ov = document.getElementById('spin-overlay') || (() => {
+    const d = document.createElement('div');
+    d.id = 'spin-overlay';
+    d.className = 'spin-overlay';
+    document.body.appendChild(d);
+    return d;
+  })();
+  ov.innerHTML = `
+    <div class="spin-box troll-box">
+      <div class="spin-title">😇 SELAMAT! KAMU DAPAT...</div>
+      <div class="troll-frame">
+        <img src="${TROLL_IMG}" alt="Foto Bidadari" class="troll-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="troll-placeholder">Slot Foto Bidadari<br><small>Upload <b>${esc(TROLL_IMG)}</b> atau ganti nilai TROLL_IMG</small></div>
+      </div>
+      <div class="spin-info">Wkwk kena trap! Tidak dapat kartu bonus 😭</div>
+      <div class="spin-actions">
+        <button class="btn red" onclick="removeSpinOverlay()">Tutup</button>
+      </div>
+    </div>`;
 }
 
 splash();
