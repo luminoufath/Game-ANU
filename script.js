@@ -1102,7 +1102,7 @@ function showPeekPicker() {
   const info = document.getElementById('spin-info');
   const actions = document.getElementById('spin-actions');
   if (!info || !actions || !V) return;
-  info.textContent = 'Pilih pemain yang mau diintip kartunya:';
+  info.textContent = 'Pilih pemain yang mau diintip kartunya(hanya sekali lihat Hafalkan!!!):';
   const btns = V.players
     .map((p, idx) => idx === V.you ? '' : `<button class="btn sec sm" onclick="send({t:'peek',target:${idx}})">${esc(p.name)} (${p.n})</button>`)
     .join('');
@@ -1146,7 +1146,7 @@ function showFotoTroll() {
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="troll-placeholder">Slot Foto Bidadari<br><small>Upload <b>${esc(TROLL_IMG)}</b> atau ganti nilai TROLL_IMG</small></div>
       </div>
-      <div class="spin-info">Wkwk kena trap! Tidak dapat kartu bonus 😭</div>
+      <div class="spin-info">Yahaha TAI cupu sih 🤪</div>
       <div class="spin-actions">
         <button class="btn red" onclick="removeSpinOverlay()">Tutup</button>
       </div>
