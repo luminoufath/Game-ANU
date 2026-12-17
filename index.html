@@ -40,9 +40,38 @@ body{
   100%{transform:translateY(-108vh) rotate(320deg) scale(1.15);opacity:0}
 }
 
-/* LOBBY */
+/* SPLASH SCREEN (FULLSCREEN & LANDSCAPE LOCK TRIGGER) */
+.splash{
+  position:relative;z-index:10;margin:auto;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:20px;text-align:center;cursor:pointer;
+}
+.splash-logo{
+  font-size:clamp(68px,18vw,112px);font-weight:700;letter-spacing:3px;line-height:1;
+  color:#ffe033;-webkit-text-stroke:4px #1a0800;
+  text-shadow:0 7px 0 #b82514,0 16px 32px rgba(0,0,0,.78);
+  transform:rotate(-7deg);
+  animation:splashFloat 2.2s ease-in-out infinite;
+}
+@keyframes splashFloat{
+  0%,100%{transform:rotate(-7deg) translateY(0) scale(1)}
+  50%{transform:rotate(-5deg) translateY(-8px) scale(1.04)}
+}
+.splash-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 26px;font:inherit;font-size:17px;font-weight:700;
+  border:3px solid #fffffe;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#261200;
+  box-shadow:0 6px 0 #9a5400,0 14px 30px rgba(0,0,0,.6),0 0 28px rgba(255,224,51,.55);
+  animation:splashPulse 1.5s ease-in-out infinite;
+}
+.splash-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9a5400}
+@keyframes splashPulse{50%{transform:scale(1.05)}}
+.splash-hint{font-size:13px;color:#ffdca8;opacity:.9;text-shadow:0 1px 4px #000}
+
+/* LOBBY & MENUS */
 .lobby{
-  position:relative;z-index:10;margin:auto;width:min(92%,410px);max-height:94dvh;overflow-y:auto;
+  position:relative;z-index:10;margin:auto;width:min(92%,400px);max-height:94dvh;overflow-y:auto;
   background:rgba(20,8,10,.86);backdrop-filter:blur(12px);
   border:3px solid rgba(255,215,90,.45);border-radius:24px;
   padding:20px 18px;text-align:center;
@@ -58,13 +87,15 @@ body{
 .lobby input{
   width:100%;font:inherit;font-size:16px;text-align:center;
   border:2px solid rgba(255,255,255,.28);border-radius:14px;
-  background:rgba(0,0,0,.5);color:#fffffe;padding:10px 14px;margin-bottom:9px;outline:none;
+  background:rgba(0,0,0,.5);color:#fffffe;padding:10px 14px;margin-bottom:10px;outline:none;
   user-select:text;-webkit-user-select:text;
 }
 .lobby input:focus{border-color:#ffe033;box-shadow:0 0 0 3px rgba(255,224,51,.25)}
+.menu-btns{display:flex;gap:8px;margin-top:2px}
+.menu-btns .btn{flex:1;white-space:nowrap}
 .btn{
   font:inherit;font-size:15px;font-weight:700;border:2px solid rgba(255,255,254,.55);border-radius:13px;
-  padding:10px 16px;cursor:pointer;transition:.13s;
+  padding:10px 14px;cursor:pointer;transition:.13s;
   background:linear-gradient(180deg,#ffe45e,#f59e0b);color:#261200;
   box-shadow:0 4px 0 #9a5400,0 8px 18px rgba(0,0,0,.45);
 }
@@ -75,8 +106,6 @@ body{
 .btn.sec{background:linear-gradient(180deg,#4ea8ff,#1669d6);color:#fffffe;box-shadow:0 4px 0 #0b397a}
 .btn.red{background:linear-gradient(180deg,#ff6b6b,#dc2626);color:#fffffe;box-shadow:0 4px 0 #7f1d1d}
 .btn.sm{font-size:12px;padding:6px 12px;border-radius:10px}
-.divider{display:flex;align-items:center;gap:10px;margin:10px 0;color:#e5b89b;font-size:12px}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
 .wait-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
 .wait-chip{
   background:rgba(255,255,255,.14);border:2px solid rgba(255,224,51,.45);
@@ -100,13 +129,6 @@ body{
   color:#fffffe;border-radius:999px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer;
 }
 .icon-btn:hover{background:rgba(255,255,255,.22)}
-.rotate-tip{
-  display:none;background:rgba(255,214,10,.95);color:#1a0f00;font-size:11px;font-weight:700;
-  padding:3px 10px;border-radius:999px;cursor:pointer;
-}
-@media(orientation:portrait) and (max-width:640px){
-  .rotate-tip{display:inline-flex;align-items:center;gap:4px}
-}
 
 /* 3D ARENA & TABLE */
 .stage{
@@ -379,6 +401,13 @@ button.hand-card:not(:disabled):hover{
 
 /* COMPACT LANDSCAPE PHONE TUNING */
 @media(max-height:460px){
+  .lobby{padding:13px 16px;width:min(88%,390px)}
+  .anu-emblem{font-size:40px;-webkit-text-stroke:2px #1a0800;margin-bottom:2px}
+  .sub{font-size:12px;margin-bottom:9px}
+  .lobby input{padding:8px 12px;font-size:15px;margin-bottom:8px}
+  .menu-btns .btn{padding:9px 12px;font-size:14px}
+  .wait-list{margin:8px 0}
+  .bot-bar{margin-bottom:8px}
   .hud{padding:4px 10px 0}
   .table-wrap{width:min(66vw,530px);height:48dvh;margin-top:24px}
   .center-zone{transform:scale(.8);margin-top:8px}
@@ -438,6 +467,7 @@ const AVATARS=[
   {tag:'linear-gradient(90deg,#d81b60,#f06292)',body:'#ec407a',eye:'#fff59d'}
 ];
 const BOT_NAMES=['Bot Luna','Bot Dusty','Bot Pudding','Bot Rico'];
+const initRoom=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -448,47 +478,103 @@ $('#sparks').innerHTML=Array.from({length:16},(_,i)=>{
 
 let pid;
 try{pid=sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2))}catch(e){pid=Math.random().toString(36).slice(2)}
-let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null,muted=false,botTimer=null,catchTimer=null;
+let mq,conn,isHost=false,code='',P=[],G=null,V=null,wild=null,muted=false;
+let botTimer=null,catchTimer=null,connTimer=null,savedName='',entering=false;
 
+/* AUDIO INIT */
+let ac,last='';
+addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}});
+
+/* 1. SPLASH SCREEN: FULLSCREEN & LOCK LANDSCAPE ON FIRST TAP */
+function splash(){
+  $('#app').innerHTML=`
+  <div class="splash" onclick="enterGame()">
+    <div class="splash-logo">ANU!</div>
+    <button class="splash-btn" type="button" onclick="event.stopPropagation();enterGame()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9V5a1 1 0 0 1 1-1h4"/>
+        <path d="M15 4h4a1 1 0 0 1 1 1v4"/>
+        <path d="M20 15v4a1 1 0 0 1-1 1h-4"/>
+        <path d="M9 20H5a1 1 0 0 1-1-1v-4"/>
+      </svg>
+      Ketuk untuk Mulai
+    </button>
+    <div class="splash-hint">Otomatis layar penuh &amp; kunci miring</div>
+  </div>`;
+}
+
+async function enterGame(){
+  if(entering)return;
+  entering=true;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){}
+  const el=document.documentElement;
+  try{
+    const req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+    if(req&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+      await Promise.resolve(req.call(el)).catch(()=>{});
+    }
+  }catch(e){}
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      await Promise.resolve(screen.orientation.lock('landscape')).catch(()=>{});
+    }
+  }catch(e){}
+  setTimeout(()=>home(),120);
+}
+
+/* 2. MAIN MENU: HANYA NAMA + BIKIN ROOM & GABUNG */
 function home(msg=''){
-  const r=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
   $('#app').innerHTML=`
   <div class="lobby">
     <div class="anu-emblem">ANU!</div>
-    <div class="sub">Game Kartu Multiplayer & Solo Bot (1–5 Pemain)</div>
-    ${msg?`<p style="color:#ff8a80;margin-bottom:9px;font-size:13px">${esc(msg)}</p>`:''}
-    <input id="name" maxlength="12" placeholder="Nama kamu">
-    <button class="btn full" onclick="create()">Bikin Room</button>
-    <div class="divider">atau gabung pakai kode</div>
-    <input id="code" maxlength="5" placeholder="Kode room" value="${esc(r)}" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">
-    <button class="btn sec full" onclick="join()">Gabung Room</button>
+    <div class="sub">Game Kartu Bareng Teman (1–5 Pemain)</div>
+    ${msg?`<p style="color:#ff8a80;margin-bottom:8px;font-size:13px">${esc(msg)}</p>`:''}
+    <input id="name" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}">
+    <div class="menu-btns">
+      <button class="btn" onclick="create()">Bikin Room</button>
+      <button class="btn sec" onclick="openJoinClick()">Gabung</button>
+    </div>
   </div>`;
 }
+
+/* 3. JOIN ROOM MENU (MUNCUL SAAT KLIK GABUNG) */
+function openJoinClick(){
+  const name=myName();if(!name)return;
+  openJoin();
+}
+function openJoin(msg=''){
+  if(!savedName)return home(msg);
+  $('#app').innerHTML=`
+  <div class="lobby">
+    <div class="anu-emblem">ANU!</div>
+    <div class="sub">Hai, ${esc(savedName)}! Masukkan kode room</div>
+    ${msg?`<p style="color:#ff8a80;margin-bottom:8px;font-size:13px">${esc(msg)}</p>`:''}
+    <input id="code" maxlength="5" placeholder="Kode room" value="${esc(code||initRoom)}" style="text-transform:uppercase;letter-spacing:3px;font-weight:700">
+    <div class="menu-btns">
+      <button class="btn red" onclick="code='';home()">Kembali</button>
+      <button class="btn sec" onclick="join()">Gabung</button>
+    </div>
+  </div>`;
+}
+
 function backToMenu(){
-  clearTimeout(botTimer);clearTimeout(catchTimer);
+  clearTimeout(botTimer);clearTimeout(catchTimer);clearTimeout(connTimer);
   if(mq){try{mq.end(true)}catch(e){}}
   mq=null;conn=null;isHost=false;code='';P=[];G=null;V=null;wild=null;last='';
   home();
 }
 function myName(){
-  const n=$('#name').value.trim();
-  if(!n)alert('Isi nama dulu');
+  const el=$('#name');
+  const n=(el?el.value:savedName).trim();
+  if(!n){alert('Isi nama dulu');return ''}
+  savedName=n;
   return n;
 }
 function wait(t){
-  $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:16px 0">${t}</p><button class="btn sec" onclick="backToMenu()">Batal</button></div>`;
-}
-
-/* FULLSCREEN & LANDSCAPE LOCK HELPER */
-async function toggleLandscape(){
-  try{
-    if(!document.fullscreenElement){
-      await document.documentElement.requestFullscreen();
-      if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});
-    }else{
-      await document.exitFullscreen();
-    }
-  }catch(e){}
+  $('#app').innerHTML=`<div class="lobby"><div class="anu-emblem">ANU!</div><p style="margin:14px 0">${t}</p><button class="btn sec" onclick="backToMenu()">Batal</button></div>`;
 }
 
 /* MQTT MULTIPLAYER ENGINE */
@@ -498,7 +584,12 @@ function net(willTopic,will,subs,onMsg,onReady){
   mq.on('message',(t,m)=>{try{onMsg(JSON.parse(m.toString()))}catch(e){console.error(e)}});
 }
 const pub=(t,o)=>mq.publish(t,JSON.stringify(o),{qos:1});
-function fail(msg){clearTimeout(botTimer);clearTimeout(catchTimer);if(mq)mq.end(true);isHost=false;V=null;home(msg)}
+function fail(msg,toJoin=false){
+  clearTimeout(botTimer);clearTimeout(catchTimer);clearTimeout(connTimer);
+  if(mq){try{mq.end(true)}catch(e){}}
+  mq=null;conn=null;isHost=false;V=null;
+  toJoin?openJoin(msg):home(msg);
+}
 
 function create(){
   const name=myName();if(!name)return;
@@ -515,8 +606,9 @@ function create(){
     }
     if(i<1)return;
     if(d.t==='bye')drop(P[i].conn);else act(i,d);
-  },()=>{isHost=true;if(!P.length)P=[{pid,name,hand:[]}];sync()});
-  setTimeout(()=>{if(!isHost)fail('Ga bisa nyambung ke server. Cek internet, lalu coba lagi.')},12000);
+  },()=>{clearTimeout(connTimer);isHost=true;if(!P.length)P=[{pid,name,hand:[]}];sync()});
+  clearTimeout(connTimer);
+  connTimer=setTimeout(()=>{if(!isHost)fail('Ga bisa nyambung ke server. Cek internet, lalu coba lagi.')},12000);
 }
 function addPlayer(c,d){
   const old=P.find(p=>p.pid===d.pid);
@@ -549,19 +641,21 @@ function removeBot(){
   }
 }
 function join(){
-  const name=myName();if(!name)return;
+  if(!savedName)return home('Isi nama dulu');
   code=$('#code').value.trim().toUpperCase();
   if(!code)return alert('Isi kode room');
   wait('Menyambung…');
   const base=ROOT+code+'/';V=null;
   conn={send:o=>pub(base+'host',{...o,pid})};
   net(base+'host',{t:'bye',pid},[base+'p/'+pid,base+'all'],d=>{
-    if(d.t==='no')return fail(d.why);
+    if(d.t==='no')return fail(d.why,true);
     if(d.t==='end'){if(V){V.msg='Host putus, tunggu sebentar…';render()}return}
     if(d.t==='emote'){showEmote(d.idx,d.e);return}
+    clearTimeout(connTimer);
     V=d;render();
-  },()=>conn.send({t:'join',name}));
-  setTimeout(()=>{if(!V)fail('Room ga ketemu. Cek kodenya dan pastikan host masih buka game.')},12000);
+  },()=>conn.send({t:'join',name:savedName}));
+  clearTimeout(connTimer);
+  connTimer=setTimeout(()=>{if(!V)fail('Room ga ketemu. Cek kodenya dan pastikan host masih buka game.',true)},12000);
 }
 
 /* GAME LOGIC & BOT ENGINE */
@@ -710,8 +804,6 @@ function sync(){
 function send(m){isHost?act(0,m):conn.send(m)}
 
 /* AUDIO & EMOTES */
-let ac,last='';
-addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
 function beep(...f){
   if(muted||!ac)return;
   f.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;
@@ -832,7 +924,7 @@ function render(){
   rStyle.setProperty('--bg1',theme.bg1);
   rStyle.setProperty('--bg2',theme.bg2);
 
-  /* LOBBY */
+  /* LOBBY ROOM (TANPA TOMBOL FULL SCREEN) */
   if(!s.started){
     const botCount=s.players.filter(p=>p.isBot).length;
     const chips=s.players.map((p,i)=>`<div class="wait-chip">${p.isBot?'🤖 ':''}${esc(p.name)}${i===s.you?' (kamu)':''}${p.off?' (putus)':''}</div>`).join('');
@@ -841,9 +933,8 @@ function render(){
       <div class="anu-emblem">ANU!</div>
       <p style="font-size:12px;color:#ffdca8">Kode Room</p>
       <div style="font-size:30px;font-weight:700;letter-spacing:5px;color:#ffe033;margin:2px 0 8px">${s.code}</div>
-      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:4px">
+      <div style="display:flex;justify-content:center;margin-bottom:4px">
         <button class="btn sec sm" onclick="copyLink(this)">Salin Link</button>
-        <button class="btn sec sm" onclick="toggleLandscape()">⛶ Layar Penuh</button>
       </div>
       <div class="wait-list">${chips}</div>
       ${isHost?`
@@ -948,11 +1039,9 @@ function render(){
   <div class="hud">
     <div class="hud-group">
       <div class="pill">Room: <b>${s.code}</b> <button class="icon-btn" onclick="copyLink(this)" style="padding:1px 7px">Salin</button></div>
-      <span class="rotate-tip" onclick="toggleLandscape()">📱 Putar Layar</span>
     </div>
     <div class="hud-group">
       ${['😂','😭','🔥','😱','👏'].map(e=>`<button class="icon-btn" onclick="send({t:'emote',e:'${e}'})" style="font-size:14px;padding:2px 6px">${e}</button>`).join('')}
-      <button class="icon-btn" onclick="toggleLandscape()" title="Layar Penuh Landscape">⛶</button>
       <button class="icon-btn" onclick="muted=!muted;render()">${muted?'🔇':'🔊'}</button>
     </div>
   </div>
@@ -1042,7 +1131,7 @@ function copyLink(b){
   const old=b.textContent;
   navigator.clipboard.writeText(url).then(()=>{b.textContent='Link tersalin!';setTimeout(()=>b.textContent=old,1500)},()=>prompt('Salin link ini',url));
 }
-home();
+splash();
 </script>
 </body>
 </html>
