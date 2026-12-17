@@ -979,16 +979,16 @@ function copyLink(b) {
 /* === ROULETTE SPIN BONUS (1x PER GAME, MUNCUL SETELAH 10 DETIK) === */
 const SPIN_ITEMS = [
   { key: '+2',   label: '+2 Acak',       short: '🃏<br>+2',    bg: '#e62e2d' },
-  { key: '+4',   label: 'Kartu +4',      short: '🌈<br>+4',    bg: '#2b2b38' },
+  { key: '+4',   label: 'Kartu +4',      short: '🃏<br>+4',    bg: '#2b2b38' },
   { key: 'wild', label: 'Ganti Warna',   short: '🎨<br>Warna', bg: '#8e24aa' },
   { key: 'skip', label: 'Block (⊘)',     short: '⊘<br>Block',  bg: '#1589f0' },
   { key: 'rev',  label: 'Putar Arah',    short: '⇄<br>Putar',  bg: '#2eb844' },
   { key: 'peek', label: 'Intip Kartu',   short: '👁️<br>Intip', bg: '#f57c00' },
-  { key: 'foto', label: 'Foto Bidadari', short: '😇<br>Foto',  bg: '#d81b60' }
+  { key: 'foto', label: 'Foto Bidadari', short: '😇<br>Jackpot',  bg: '#d81b60' }
 ];
 
 // Ganti dengan nama file foto yang diupload (mis. 'bidadari.jpg') atau link URL gambar langsung
-const TROLL_IMG = 'bidadari.jpg';
+const TROLL_IMG = 'bidadari.jpeg';
 
 let spinTimer = null, spinAnimTimer = null, spinBusy = false, spinPrompted = false;
 
