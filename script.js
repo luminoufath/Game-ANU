@@ -19,7 +19,7 @@ const AVATARS = [
   { tag: 'linear-gradient(90deg,#3949ab,#5c6bc0)', body: '#42a5f5', eye: '#80deea' },
   { tag: 'linear-gradient(90deg,#d81b60,#f06292)', body: '#ec407a', eye: '#fff59d' }
 ];
-const BOT_NAMES = ['Bot Luna', 'Bot Dusty', 'Bot Pudding', 'Bot Rico'];
+const BOT_NAMES = ['Bot Amba', 'Bot Rusdi', 'Bot Imut', 'Bot Jacobi'];
 const initRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
