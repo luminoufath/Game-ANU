@@ -1251,7 +1251,7 @@ const SPIN_ITEMS = [
 ];
 
 // Ganti dengan nama file foto yang diupload (mis. 'bidadari.jpg') atau link URL gambar langsung
-const TROLL_IMG = 'bidadari.jpg';
+const TROLL_IMG = 'bidadari.jpeg';
 
 let spinTimer = null, spinAnimTimer = null, spinBusy = false, spinPrompted = false;
 
@@ -1414,7 +1414,7 @@ function showFotoTroll() {
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="troll-placeholder">Slot Foto Bidadari<br><small>Upload <b>${esc(TROLL_IMG)}</b> atau ganti nilai TROLL_IMG</small></div>
       </div>
-      <div class="spin-info">Wkwk kena trap! Tidak dapat kartu bonus 😭</div>
+      <div class="spin-info">Awowkwok Mamam nih TAI😜</div>
       <div class="spin-actions">
         <button class="btn red" onclick="removeSpinOverlay()">Tutup</button>
       </div>
