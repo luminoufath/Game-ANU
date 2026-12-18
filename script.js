@@ -968,7 +968,7 @@ function render() {
         ${avatarHtml(p, p.idx, s.turn === p.idx && s.win === null, teamTag, extraCls)}
         <button type="button" class="opp-fan-box ally-fan-box" onclick="openAllyModal()" title="Ketuk untuk perbesar kartu rekan">
           <div class="ally-fan">${allyCardsHtml || '<span class="ally-empty-txt">Habis!</span>'}${extra > 0 ? `<span class="ally-more">+${extra}</span>` : ''}</div>
-          <span class="ally-zoom-hint">🔍 Lihat</span>
+          <span class="ally-zoom-hint">🔍</span>
         </button>
       </div>`;
     }
