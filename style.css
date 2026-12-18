@@ -150,20 +150,58 @@ body {
 }
 
 /* LOBBY & MENUS */
-.lobby {
+.lobby-wrap {
   position: relative;
   z-index: 10;
   margin: auto;
   width: min(92%, 400px);
-  max-height: 94dvh;
+  padding-top: 72px;
+}
+
+.lobby-fan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fan-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 72px;
+  height: 106px;
+  margin-left: -36px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .65));
+}
+
+.fan-card svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fc1 { transform: translate(-112px, 34px) rotate(-30deg); z-index: 1; }
+.fc2 { transform: translate(-58px, 12px) rotate(-15deg); z-index: 2; }
+.fc3 { transform: translate(0, 0) rotate(0deg); z-index: 3; }
+.fc4 { transform: translate(58px, 12px) rotate(15deg); z-index: 2; }
+.fc5 { transform: translate(112px, 34px) rotate(30deg); z-index: 1; }
+
+.lobby {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: calc(94dvh - 72px);
   overflow-y: auto;
-  background: rgba(20, 8, 10, .86);
-  backdrop-filter: blur(12px);
+  background: #1a090b;
   border: 3px solid rgba(255, 215, 90, .45);
   border-radius: 24px;
   padding: 20px 18px;
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .7), inset 0 0 30px rgba(255, 180, 50, .15);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .75), inset 0 0 30px rgba(255, 180, 50, .15);
 }
 
 .anu-emblem {
@@ -191,12 +229,57 @@ body {
   color: #ffdca8;
 }
 
+.lobby-code-row {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0 10px;
+}
+
 .lobby-code {
   font-size: 30px;
   font-weight: 700;
   letter-spacing: 5px;
+  padding-left: 5px;
+  line-height: 1.1;
   color: #ffe033;
-  margin: 2px 0 8px;
+  margin: 0;
+}
+
+.lobby-copy-btn {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 254, .55);
+  background: linear-gradient(180deg, #4ea8ff, #1669d6);
+  color: #fffffe;
+  box-shadow: 0 3px 0 #0b397a, 0 5px 12px rgba(0, 0, 0, .45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .12s, filter .12s, background .15s;
+}
+
+.lobby-copy-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(calc(-50% - 1px));
+}
+
+.lobby-copy-btn:active {
+  transform: translateY(calc(-50% + 2px));
+  box-shadow: 0 1px 0 #0b397a;
+}
+
+.lobby-copy-btn.copied {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  box-shadow: 0 3px 0 #14532d, 0 5px 12px rgba(0, 0, 0, .45);
 }
 
 .lobby-error {
@@ -235,12 +318,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 3px;
   font-weight: 700;
-}
-
-.lobby-copy-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 4px;
 }
 
 .menu-btns {
@@ -1053,7 +1130,8 @@ button.hand-card:not(:disabled):hover {
 
 /* COMPACT LANDSCAPE PHONE TUNING */
 @media (max-height: 460px) {
-  .lobby { padding: 13px 16px; width: min(88%, 390px); }
+  .lobby-wrap { width: min(88%, 390px); padding-top: 46px; }
+  .lobby { padding: 13px 16px; max-height: calc(96dvh - 46px); }
   .anu-emblem { font-size: 40px; -webkit-text-stroke: 4px #1a0800; paint-order: stroke fill; margin-bottom: 2px; }
   .sub { font-size: 12px; margin-bottom: 9px; }
   .lobby input { padding: 8px 12px; font-size: 15px; margin-bottom: 8px; }
@@ -1226,17 +1304,19 @@ button.hand-card:not(:disabled):hover {
 }
 
 .troll-frame {
-  width: 100%;
-  max-height: 48dvh;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
   border-radius: 14px;
   overflow: hidden;
   border: 2px solid rgba(255, 224, 51, .5);
   background: #14080a;
-  margin-bottom: 10px;
 }
 
 .troll-img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
   max-height: 48dvh;
   object-fit: contain;
   display: block;
@@ -1325,7 +1405,7 @@ button.hand-card:not(:disabled):hover {
   opacity: .9;
 }
 
-.lobby.lobby-team {
+.lobby-wrap.lobby-team-wrap {
   width: min(94%, 440px);
 }
 
@@ -1594,7 +1674,8 @@ button.team-chip:hover {
 
 /* COMPACT LANDSCAPE PHONE TUNING FOR TEAM MODE */
 @media (max-height: 460px) {
-  .lobby.lobby-team { width: min(92%, 430px); padding: 11px 14px; }
+  .lobby-wrap.lobby-team-wrap { width: min(92%, 430px); }
+  .lobby.lobby-team { padding: 11px 14px; }
   .mode-grid { gap: 8px; margin: 2px 0 9px; }
   .mode-card { padding: 9px 8px; gap: 2px; }
   .mode-icon { font-size: 20px; }
@@ -1617,4 +1698,80 @@ button.team-chip:hover {
   .seat-top.ally .opp-fan-box { transform: none; transform-origin: center; }
   .mini-front { width: 24px; height: 36px; }
   .team-pill { font-size: 10px; padding: 2px 7px; }
+}
+
+/* KOTAK DAFTAR PEMAIN MODE SOLO */
+.solo-box {
+  border-radius: 14px;
+  padding: 8px;
+  margin: 10px 0 12px;
+  background: rgba(66, 40, 6, .48);
+  border: 2px solid rgba(255, 224, 51, .65);
+}
+
+.solo-box-hdr {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #fffffe;
+}
+
+.solo-box-hdr span {
+  opacity: .8;
+  font-size: 11px;
+}
+
+.solo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.solo-box .team-chip {
+  font-size: 12.5px;
+}
+
+@media (max-height: 460px) {
+  .solo-box {
+    padding: 6px;
+    margin: 6px 0 8px;
+  }
+  .solo-box-hdr {
+    margin-bottom: 5px;
+  }
+  .solo-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .solo-list .team-chip {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .solo-list .team-chip:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* SKALA KIPAS KARTU PELANGI DI HP LANDSCAPE & PORTRAIT */
+@media (max-height: 460px) {
+  .lobby-fan { height: 84px; }
+  .fan-card { width: 52px; height: 76px; margin-left: -26px; }
+  .fc1 { transform: translate(-80px, 23px) rotate(-30deg); }
+  .fc2 { transform: translate(-42px, 8px) rotate(-15deg); }
+  .fc3 { transform: translate(0, 0) rotate(0deg); }
+  .fc4 { transform: translate(42px, 8px) rotate(15deg); }
+  .fc5 { transform: translate(80px, 23px) rotate(30deg); }
+}
+
+@media (max-width: 520px) and (orientation: portrait) {
+  .lobby-wrap { padding-top: 56px; }
+  .lobby { max-height: calc(94dvh - 56px); }
+  .lobby-fan { height: 94px; }
+  .fan-card { width: 58px; height: 86px; margin-left: -29px; }
+  .fc1 { transform: translate(-88px, 26px) rotate(-30deg); }
+  .fc2 { transform: translate(-46px, 9px) rotate(-15deg); }
+  .fc3 { transform: translate(0, 0) rotate(0deg); }
+  .fc4 { transform: translate(46px, 9px) rotate(15deg); }
+  .fc5 { transform: translate(88px, 26px) rotate(30deg); }
 }
