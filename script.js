@@ -1037,12 +1037,12 @@ function render() {
     const ranks = s.ranks || s.players
       .map((p, idx) => ({ idx, name: p.name, n: p.n, isBot: p.isBot, team: p.team }))
       .sort((a, b) => a.idx === s.win ? -1 : b.idx === s.win ? 1 : a.n - b.n);
-    let modalTitle = '🏆 HASIL PERTANDINGAN';
+    let modalTitle = '🏆HASIL PERTANDINGAN🏆';
     let rowsHtml = '';
     if (isTeam) {
       const winTeam = s.players[s.win].team;
       const loseTeam = 1 - winTeam;
-      modalTitle = `🏆 ${TEAMS[winTeam].name.toUpperCase()} 🏆MENANG!🏆`;
+      modalTitle = `🏆 ${TEAMS[winTeam].name.toUpperCase()} MENANG!🏆`;
       rowsHtml = [winTeam, loseTeam].map((tid, pos) => {
         const tm = TEAMS[tid];
         const members = ranks.filter(r => r.team === tid);
