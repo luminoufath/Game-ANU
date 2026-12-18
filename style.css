@@ -1755,6 +1755,8 @@ button.team-chip:hover {
 
 /* SKALA KIPAS KARTU PELANGI DI HP LANDSCAPE & PORTRAIT */
 @media (max-height: 460px) {
+  .lobby-wrap { padding-top: 61px; }
+  .lobby { max-height: calc(96dvh - 61px); }
   .lobby-fan { height: 84px; }
   .fan-card { width: 52px; height: 76px; margin-left: -26px; }
   .fc1 { transform: translate(-80px, 23px) rotate(-30deg); }
