@@ -19,7 +19,7 @@ const AVATARS = [
   { tag: 'linear-gradient(90deg,#3949ab,#5c6bc0)', body: '#42a5f5', eye: '#80deea' },
   { tag: 'linear-gradient(90deg,#d81b60,#f06292)', body: '#ec407a', eye: '#fff59d' }
 ];
-const BOT_NAMES = ['Bot Amba', 'Bot Rusdi', 'Bot Imut', 'Bot Jacobi'];
+const BOT_NAMES = ['Amba', 'Rusdi', 'Imut', 'Jacobi'];
 const TEAMS = [
   { name: 'Tim Biru', short: 'BIRU', icon: '🔵', cls: 'tm0' },
   { name: 'Tim Oranye', short: 'ORANYE', icon: '🟠', cls: 'tm1' }
@@ -52,7 +52,7 @@ addEventListener('click', () => {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
-  } catch (e) {}
+  } catch (e) { }
 });
 
 /* 1. SPLASH SCREEN: FULLSCREEN & LOCK LANDSCAPE ON FIRST TAP */
@@ -80,26 +80,41 @@ async function enterGame() {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
-  } catch (e) {}
+  } catch (e) { }
   const el = document.documentElement;
   try {
     const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
-      await Promise.resolve(req.call(el)).catch(() => {});
+      await Promise.resolve(req.call(el)).catch(() => { });
     }
-  } catch (e) {}
+  } catch (e) { }
   try {
     if (screen.orientation && screen.orientation.lock) {
-      await Promise.resolve(screen.orientation.lock('landscape')).catch(() => {});
+      await Promise.resolve(screen.orientation.lock('landscape')).catch(() => { });
     }
-  } catch (e) {}
+  } catch (e) { }
   setTimeout(() => home(), 120);
+}
+
+function lobbyWrap(inner, extraCls = '') {
+  const fan = [
+    { c: 'r', v: '+2' },
+    { c: 'm', v: '⇄' },
+    { c: 'w', v: '✦' },
+    { c: 'u', v: '⊘' },
+    { c: 't', v: '7' }
+  ].map((card, i) => `<div class="fan-card fc${i + 1}">${cardSvg(card)}</div>`).join('');
+
+  return `
+  <div class="lobby-wrap ${extraCls ? extraCls + '-wrap' : ''}">
+    <div class="lobby-fan" aria-hidden="true">${fan}</div>
+    <div class="lobby ${extraCls}">${inner}</div>
+  </div>`;
 }
 
 /* 2. MAIN MENU: HANYA NAMA + BIKIN ROOM & GABUNG */
 function home(msg = '') {
-  $('#app').innerHTML = `
-  <div class="lobby">
+  $('#app').innerHTML = lobbyWrap(`
     <div class="anu-emblem">ANU!</div>
     <div class="sub">Game Kartu Judi (tapi boong)</div>
     ${msg ? `<p class="lobby-error">${esc(msg)}</p>` : ''}
@@ -108,7 +123,7 @@ function home(msg = '') {
       <button class="btn" onclick="openModeClick()">Bikin Room</button>
       <button class="btn sec" onclick="openJoinClick()">Gabung</button>
     </div>
-  </div>`;
+  `);
 }
 
 /* 2B. PILIH MODE PERMAINAN (SOLO / FREE-FOR-ALL VS TIM 2 VS 2) */
@@ -120,24 +135,23 @@ function openModeClick() {
 
 function openMode() {
   if (!savedName) return home();
-  $('#app').innerHTML = `
-  <div class="lobby">
+  $('#app').innerHTML = lobbyWrap(`
     <div class="anu-emblem">ANU!</div>
     <div class="sub">Hai, ${esc(savedName)}! Pilih mode permainan</div>
     <div class="mode-grid">
       <button class="mode-card" onclick="create('solo')">
         <span class="mode-icon">👤</span>
-        <span class="mode-name">Solo</span>
-        <span class="mode-desc">1-5 Player</span>
+        <span class="mode-name">SOLO</span>
+        <span class="mode-desc">1–5 player</span>
       </button>
       <button class="mode-card team" onclick="create('team')">
         <span class="mode-icon">👥vs👥</span>
-        <span class="mode-name">Team</span>
+        <span class="mode-name">TEAM</span>
         <span class="mode-desc">2 vs 2</span>
       </button>
     </div>
     <button class="btn red full" onclick="home()">Kembali</button>
-  </div>`;
+  `);
 }
 
 /* 3. JOIN ROOM MENU (MUNCUL SAAT KLIK GABUNG) */
@@ -149,8 +163,7 @@ function openJoinClick() {
 
 function openJoin(msg = '') {
   if (!savedName) return home(msg);
-  $('#app').innerHTML = `
-  <div class="lobby">
+  $('#app').innerHTML = lobbyWrap(`
     <div class="anu-emblem">ANU!</div>
     <div class="sub">Hai, ${esc(savedName)}! Masukkan kode room</div>
     ${msg ? `<p class="lobby-error">${esc(msg)}</p>` : ''}
@@ -159,7 +172,7 @@ function openJoin(msg = '') {
       <button class="btn red" onclick="code='';home()">Kembali</button>
       <button class="btn sec" onclick="join()">Gabung</button>
     </div>
-  </div>`;
+  `);
 }
 
 function backToMenu() {
@@ -170,7 +183,7 @@ function backToMenu() {
   removeSpinOverlay();
   removeAllyOverlay();
   if (mq) {
-    try { mq.end(true); } catch (e) {}
+    try { mq.end(true); } catch (e) { }
   }
   mq = null;
   conn = null;
@@ -197,12 +210,11 @@ function myName() {
 }
 
 function wait(t) {
-  $('#app').innerHTML = `
-  <div class="lobby">
+  $('#app').innerHTML = lobbyWrap(`
     <div class="anu-emblem">ANU!</div>
     <p style="margin:14px 0">${t}</p>
     <button class="btn sec" onclick="backToMenu()">Batal</button>
-  </div>`;
+  `);
 }
 
 /* MQTT MULTIPLAYER ENGINE */
@@ -227,7 +239,7 @@ function fail(msg, toJoin = false) {
   removeSpinOverlay();
   removeAllyOverlay();
   if (mq) {
-    try { mq.end(true); } catch (e) {}
+    try { mq.end(true); } catch (e) { }
   }
   mq = null;
   conn = null;
@@ -904,32 +916,40 @@ function render() {
       lobbyListHtml = `
       <div class="team-grid">${colsHtml}</div>
       ${isHost
-        ? '<p class="team-hint">Ketuk nama untuk pindah/tukar tim</p>'
-        : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
+          ? '<p class="team-hint">Ketuk nama untuk pindah/tukar tim</p>'
+          : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
     } else {
       const chips = s.players.map((p, i) =>
-        `<div class="wait-chip">${p.isBot ? '🤖 ' : ''}${esc(p.name)}${i === s.you ? ' (kamu)' : ''}${p.off ? ' (putus)' : ''}</div>`
+        `<div class="team-chip">${p.isBot ? '🤖 ' : ''}${esc(p.name)}${i === s.you ? ' (you)' : ''}${p.off ? ' (putus)' : ''}</div>`
       ).join('');
-      lobbyListHtml = `<div class="wait-list">${chips}</div>`;
+      lobbyListHtml = `
+      <div class="solo-box">
+        <div class="solo-box-hdr">👤 Pemain <span>(${s.players.length}/${maxP})</span></div>
+        <div class="solo-list">${chips}</div>
+      </div>`;
     }
 
-    $('#app').innerHTML = `
-    <div class="lobby ${isTeam ? 'lobby-team' : ''}">
+    $('#app').innerHTML = lobbyWrap(`
       <div class="anu-emblem">ANU!</div>
       <p class="lobby-label">Kode Room</p>
-      <div class="lobby-code">${s.code}</div>
-      <div class="lobby-copy-wrap">
-        <button class="btn sec sm" onclick="copyLink(this)">Salin Link</button>
+      <div class="lobby-code-row">
+        <div class="lobby-code">${s.code}</div>
+        <button class="lobby-copy-btn" onclick="copyLink(this)" title="Salin link room" aria-label="Salin link room">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
       </div>
       ${lobbyListHtml}
       ${isHost ? `
         <div class="bot-bar">
-          <button class="btn sec sm" onclick="addBot()" ${s.players.length >= maxP ? 'disabled' : ''}>+ Tambah Bot</button>
-          <button class="btn red sm" onclick="removeBot()" ${botCount === 0 ? 'disabled' : ''}>- Hapus Bot</button>
+          <button class="btn sec sm" onclick="addBot()" ${s.players.length >= maxP ? 'disabled' : ''}>+ Bot</button>
+          <button class="btn red sm" onclick="removeBot()" ${botCount === 0 ? 'disabled' : ''}>- Bot</button>
         </div>
         <button class="btn full" onclick="start()" ${canStart ? '' : 'disabled'}>${isTeam && !canStart ? `Butuh 4 Pemain (${s.players.length}/4)` : `Mulai Main (${s.players.length}/${maxP})`}</button>
       ` : '<p class="lobby-wait-msg">Menunggu host memulai game…</p>'}
-    </div>`;
+    `, isTeam ? 'lobby-team' : '');
     return;
   }
 
@@ -958,7 +978,7 @@ function render() {
       const extra = p.cards.length - shown.length;
       const ml = shown.length <= 5 ? (isCompact ? -4 : 2)
         : shown.length <= 8 ? (isCompact ? -9 : -6)
-        : (isCompact ? -13 : -10);
+          : (isCompact ? -13 : -10);
       const allyCardsHtml = shown.map((c, j) => {
         const rot = shown.length > 1 ? (j - (shown.length - 1) / 2) * Math.min(2.8, 16 / shown.length) : 0;
         return miniFrontSvg(c, rot, j === 0 ? 0 : ml);
@@ -1067,8 +1087,8 @@ function render() {
         <div class="rank-actions">
           <button class="btn red" onclick="backToMenu()">Kembali ke Menu</button>
           ${isHost
-            ? `<button class="btn" onclick="start()">Main Lagi</button>`
-            : `<button class="btn" disabled>Menunggu Host…</button>`}
+        ? `<button class="btn" onclick="start()">Main Lagi</button>`
+        : `<button class="btn" disabled>Menunggu Host…</button>`}
         </div>
       </div>
     </div>`;
@@ -1148,8 +1168,8 @@ function render() {
 
     <div class="anu-call-wrap">
       ${canCatch
-        ? `<button class="anu-circle-btn catch-mode" onclick="send({t:'catch'})">TANGKAP!<small>+2 LUPA ANU</small></button>`
-        : `<button class="anu-circle-btn ${canAnu ? 'ready' : ''}" onclick="send({t:'anu'})">ANU!</button>`}
+      ? `<button class="anu-circle-btn catch-mode" onclick="send({t:'catch'})">TANGKAP!<small>+2 LUPA ANU</small></button>`
+      : `<button class="anu-circle-btn ${canAnu ? 'ready' : ''}" onclick="send({t:'anu'})">ANU!</button>`}
     </div>
   </div>
   ${rankModalHtml}`;
@@ -1195,23 +1215,39 @@ function choose(color) {
 }
 
 function copyLink(b) {
+  if (b.dataset.busy) return;
   const url = location.origin + location.pathname + '?room=' + code;
-  const old = b.textContent;
+  const isIcon = b.classList.contains('lobby-copy-btn');
+  const old = isIcon ? b.innerHTML : b.textContent;
   navigator.clipboard.writeText(url).then(() => {
-    b.textContent = 'Link tersalin!';
-    setTimeout(() => b.textContent = old, 1500);
+    b.dataset.busy = '1';
+    if (isIcon) {
+      b.classList.add('copied');
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    } else {
+      b.textContent = 'Link tersalin!';
+    }
+    setTimeout(() => {
+      if (isIcon) {
+        b.classList.remove('copied');
+        b.innerHTML = old;
+      } else {
+        b.textContent = old;
+      }
+      delete b.dataset.busy;
+    }, 1500);
   }, () => prompt('Salin link ini', url));
 }
 
 /* === ROULETTE SPIN BONUS (1x PER GAME, MUNCUL SETELAH 10 DETIK) === */
 const SPIN_ITEMS = [
-  { key: '+2',   label: '+2 Acak',       short: '🃏<br>+2',    bg: '#e62e2d' },
-  { key: '+4',   label: 'Kartu +4',      short: '🌈<br>+4',    bg: '#2b2b38' },
-  { key: 'wild', label: 'Ganti Warna',   short: '🎨<br>Warna', bg: '#8e24aa' },
-  { key: 'skip', label: 'Block (⊘)',     short: '⊘<br>Block',  bg: '#1589f0' },
-  { key: 'rev',  label: 'Putar Arah',    short: '⇄<br>Putar',  bg: '#2eb844' },
-  { key: 'peek', label: 'Intip Kartu',   short: '👁️<br>Intip', bg: '#f57c00' },
-  { key: 'foto', label: 'Foto Bidadari', short: '😇<br>Foto',  bg: '#d81b60' }
+  { key: '+2', label: '+2 Acak', short: '🃏<br> card +2', bg: '#e62e2d' },
+  { key: '+4', label: 'Kartu +4', short: '🃏<br>card +4', bg: '#2b2b38' },
+  { key: 'wild', label: 'Ganti Warna', short: '🃏<br>card 🎨', bg: '#8e24aa' },
+  { key: 'skip', label: 'Block (⊘)', short: '🃏<br>card ⊘', bg: '#1589f0' },
+  { key: 'rev', label: 'Putar Arah', short: '🃏<br>card ⇄', bg: '#2eb844' },
+  { key: 'peek', label: 'Intip Kartu', short: '👁️<br>Intip', bg: '#f57c00' },
+  { key: 'foto', label: 'Foto Bidadari', short: '🤩<br>Jackpot', bg: '#d81b60' }
 ];
 
 // Ganti dengan nama file foto yang diupload (mis. 'bidadari.jpg') atau link URL gambar langsung
@@ -1241,11 +1277,11 @@ function applySpinReward(i, key) {
   const cols = ['r', 't', 'm', 'u'];
   const rc = cols[Math.random() * 4 | 0];
   const cardMap = {
-    '+2':   { c: rc,  v: '+2' },
-    '+4':   { c: 'w', v: '+4' },
-    'wild': { c: 'w', v: '✦'  },
-    'skip': { c: rc,  v: '⊘'  },
-    'rev':  { c: rc,  v: '⇄'  }
+    '+2': { c: rc, v: '+2' },
+    '+4': { c: 'w', v: '+4' },
+    'wild': { c: 'w', v: '✦' },
+    'skip': { c: rc, v: '⊘' },
+    'rev': { c: rc, v: '⇄' }
   };
   if (cardMap[key]) {
     p.hand.push({ id: G.nextId++, ...cardMap[key] });
