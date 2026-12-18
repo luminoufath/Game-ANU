@@ -1022,7 +1022,7 @@ function render() {
     if (isTeam) {
       const winTeam = s.players[s.win].team;
       const loseTeam = 1 - winTeam;
-      modalTitle = `🏆 ${TEAMS[winTeam].name.toUpperCase()} MENANG!`;
+      modalTitle = `🏆 ${TEAMS[winTeam].name.toUpperCase()} MENANG!🏆`;
       rowsHtml = [winTeam, loseTeam].map((tid, pos) => {
         const tm = TEAMS[tid];
         const members = ranks.filter(r => r.team === tid);
