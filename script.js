@@ -1420,8 +1420,8 @@ function syncAllyOverlay() {
   const cardsHtml = ally.cards.map(c => `<div class="peek-card">${cardSvg(c)}</div>`).join('');
   ov.innerHTML = `
     <div class="spin-box ally-box">
-      <div class="spin-title">🤝 Kartu ${esc(ally.name)} (${ally.cards.length})</div>
-      <div class="spin-info">Rekan satu tim • Otomatis ter-update</div>
+      <div class="spin-title">Kartu ${esc(ally.name)} (${ally.cards.length})</div>
+      <div class="spin-info">Team</div>
       <div class="peek-grid">${cardsHtml || '<p>Kartu habis!</p>'}</div>
       <div class="spin-actions">
         <button class="btn" onclick="removeAllyOverlay()">Tutup</button>
