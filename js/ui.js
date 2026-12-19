@@ -167,6 +167,12 @@ function openModeClick() {
 
 function openProfileModal() {
   removeProfileModal();
+  clearDrawAnim();
+  clearPlayAnim();
+  prevTopId = null;
+  prevCounts = null;
+  prevTurn = null;
+  pendingPlay = null;
   const d = document.createElement('div');
   d.id = 'profile-overlay';
   d.className = 'spin-overlay';
@@ -231,6 +237,15 @@ function backToMenu() {
   removeSpinOverlay();
   removeAllyOverlay();
   removeProfileModal();
+  clearDrawAnim();
+  clearPlayAnim();
+  prevTopId = null;
+  prevCounts = null;
+  prevTurn = null;
+  pendingPlay = null;
+  prevHandIds = null;
+  prevInGame = false;
+  prevWinState = false;
   if (mq) {
     try { mq.end(true); } catch (e) { }
   }
@@ -382,7 +397,7 @@ function render() {
         return miniFrontSvg(c, rot, j === 0 ? 0 : ml);
       }).join('');
       return `
-      <div class="opp-seat ${posList[k]} ally ${p.off ? 'off' : ''}">
+      <div class="opp-seat ${posList[k]} ally ${p.off ? 'off' : ''}" data-pidx="${p.idx}">
         ${avatarHtml(p, p.idx, s.turn === p.idx && s.win === null, teamTag, extraCls)}
         <button type="button" class="opp-fan-box ally-fan-box" onclick="openAllyModal()" title="Ketuk untuk perbesar kartu rekan">
           <div class="ally-fan">${allyCardsHtml || '<span class="ally-empty-txt">Habis!</span>'}${extra > 0 ? `<span class="ally-more">+${extra}</span>` : ''}</div>
@@ -393,7 +408,7 @@ function render() {
     const cnt = Math.min(p.n, 10);
     const fan = Array.from({ length: cnt }, (_, j) => miniBackSvg((j - (cnt - 1) / 2) * 3.8)).join('');
     return `
-    <div class="opp-seat ${posList[k]} ${p.off ? 'off' : ''}">
+   <div class="opp-seat ${posList[k]} ${p.off ? 'off' : ''}" data-pidx="${p.idx}">
       ${avatarHtml(p, p.idx, s.turn === p.idx && s.win === null, teamTag, extraCls)}
       <div class="opp-fan-box">
         <div class="opp-fan">${fan}</div>
@@ -402,13 +417,78 @@ function render() {
     </div>`;
   }).join('');
 
+  /* DETEKSI KARTU YANG BARU DIBUANG (KITA / LAWAN / BOT) */
+  let justPlayed = null;
+  if (s.win === null && s.top) {
+    const curCounts = s.players.map(p => p.n);
+    if (prevTopId === null || !prevCounts) {
+      prevTopId = s.top.id;
+      prevCounts = curCounts;
+      prevTurn = s.turn;
+    } else if (s.top.id !== prevTopId) {
+      let actorIdx = null;
+      let startRectOverride = null;
+      if (pendingPlay && pendingPlay.id === s.top.id && (Date.now() - pendingPlay.ts) < 5000) {
+        actorIdx = s.you;
+        startRectOverride = pendingPlay.rect;
+        pendingPlay = null;
+      } else {
+        if (prevTurn !== null && prevCounts[prevTurn] > curCounts[prevTurn]) {
+          actorIdx = prevTurn;
+        } else {
+          const dropIdx = curCounts.findIndex((n, i) => prevCounts[i] > n);
+          if (dropIdx !== -1) actorIdx = dropIdx;
+          else if (prevTurn !== null) actorIdx = prevTurn;
+        }
+        if (actorIdx === s.you && pendingPlay && (Date.now() - pendingPlay.ts) < 5000) {
+          startRectOverride = pendingPlay.rect;
+          pendingPlay = null;
+        }
+      }
+      justPlayed = {
+        card: s.top,
+        actorIdx,
+        isUs: actorIdx === s.you,
+        isAlly: isTeam && actorIdx !== null && actorIdx !== s.you && s.players[actorIdx] && s.players[actorIdx].team === me.team,
+        startRectOverride,
+        accentColor: theme.glow
+      };
+      playHideTopId = s.top.id;
+      prevTopId = s.top.id;
+      prevCounts = curCounts;
+      prevTurn = s.turn;
+    } else {
+      prevCounts = curCounts;
+      prevTurn = s.turn;
+    }
+  }
+
   const recent = s.recent || [s.top];
   const pileHtml = recent.map((c, idx) => {
     const isTop = idx === recent.length - 1;
     const rot = isTop ? -4 : ((c.id * 31) % 34) - 17;
     const ox = isTop ? 0 : ((c.id % 3) - 1) * 5;
-    return `<div class="pile-item" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx + 1}">${cardSvg(c)}</div>`;
+    const hideCls = isTop && playHideTopId === c.id ? ' play-hidden' : '';
+    return `<div class="pile-item${hideCls}" data-topid="${c.id}" style="transform:translateX(${ox}px) rotate(${rot}deg);z-index:${idx + 1}">${cardSvg(c)}</div>`;
   }).join('');
+
+  /* DETEKSI KARTU BARU (UNTUK ANIMASI AMBIL / +2 / +4) */
+  let justDrawn = [];
+  if (s.win === null) {
+    if (!prevInGame || prevWinState || !prevHandIds) {
+      prevHandIds = new Set(s.hand.map(c => c.id));
+    } else {
+      justDrawn = s.hand.filter(c => !prevHandIds.has(c.id));
+      prevHandIds = new Set(s.hand.map(c => c.id));
+      if (justDrawn.length) {
+        justDrawn.slice(0, 6).forEach(c => drawHideIds.add(c.id));
+      }
+    }
+    prevInGame = true;
+    prevWinState = false;
+  } else {
+    prevWinState = true;
+  }
 
   /* LARGE CURVED HAND FAN */
   const hLen = s.hand.length;
@@ -422,7 +502,7 @@ function render() {
     const norm = hLen > 1 ? (idx - (hLen - 1) / 2) / ((hLen - 1) / 2) : 0;
     const archY = norm * norm * (isCompact ? 9 : 13);
     const lift = c.ok && s.win === null ? -11 : 0;
-    return `<button class="hand-card" style="margin-left:${ml}px;transform:translateY(${lift + archY}px) rotate(${ang}deg)" ${c.ok && s.win === null ? '' : 'disabled'} onclick="play(${c.id},'${c.c}')">${cardSvg(c)}</button>`;
+    return `<button class="hand-card${drawHideIds.has(c.id) ? ' draw-hidden' : ''}" data-cid="${c.id}" style="margin-left:${ml}px;transform:translateY(${lift + archY}px) rotate(${ang}deg)" ${c.ok && s.win === null ? '' : 'disabled'} onclick="play(${c.id},'${c.c}')">${cardSvg(c)}</button>`;
   }).join('');
 
   const pieStyle = wild !== null && mine ? 'display:flex' : 'display:none';
@@ -576,7 +656,22 @@ function render() {
     spinPrompted = false;
     removeSpinOverlay();
     removeAllyOverlay();
+    clearDrawAnim();
+    clearPlayAnim();
+    prevTopId = null;
+    prevCounts = null;
+    prevTurn = null;
+    pendingPlay = null;
+    prevHandIds = null;
+    prevInGame = false;
+    prevWinState = false;
   } else {
+    if (justPlayed) {
+      playDiscardAnim(justPlayed.card, justPlayed.actorIdx, justPlayed.isUs, justPlayed.isAlly, justPlayed.startRectOverride, justPlayed.accentColor);
+    }
+    if (justDrawn.length) {
+      playDrawAnim(justDrawn.slice(0, 6), justDrawn.length);
+    }
     if (allyOpen) syncAllyOverlay();
     if (!s.spinReady) {
       spinPrompted = false;
@@ -597,6 +692,8 @@ function skipOff() {
 
 function play(id, c) {
   if (!V || V.turn !== V.you || V.win !== null) return;
+  const btn = document.querySelector(`.hand-card[data-cid="${id}"]`);
+  pendingPlay = { id, rect: btn ? btn.getBoundingClientRect() : null, ts: Date.now() };
   if (c !== 'w') {
     wild = null;
     return send({ t: 'play', id });
@@ -608,8 +705,14 @@ function play(id, c) {
 function choose(color) {
   const id = wild;
   wild = null;
-  render();
-  if (color && id !== null) send({ t: 'play', id, color });
+  if (color && id !== null) {
+    if (pendingPlay && pendingPlay.id === id) pendingPlay.ts = Date.now();
+    render();
+    send({ t: 'play', id, color });
+  } else {
+    pendingPlay = null;
+    render();
+  }
 }
 
 function copyLink(b) {
@@ -635,6 +738,255 @@ function copyLink(b) {
       delete b.dataset.busy;
     }, 1500);
   }, () => prompt('Salin link ini', url));
+}
+
+/* === ANIMASI AMBIL / DAPAT KARTU (CEPAT & OTOMATIS) === */
+let prevHandIds = null, prevInGame = false, prevWinState = false;
+let drawHideIds = new Set(), drawTimers = [];
+
+function clearDrawAnim() {
+  drawTimers.forEach(t => clearTimeout(t));
+  drawTimers = [];
+  drawHideIds.clear();
+  const layer = document.getElementById('draw-anim-layer');
+  if (layer) layer.remove();
+  document.querySelectorAll('.hand-card.draw-hidden').forEach(el => el.classList.remove('draw-hidden'));
+}
+
+function playDrawAnim(added, totalAdded) {
+  if (!added.length) return;
+  let layer = document.getElementById('draw-anim-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'draw-anim-layer';
+    layer.className = 'draw-anim-layer';
+    document.body.appendChild(layer);
+  }
+
+  const isCompact = window.innerHeight <= 460 || window.innerWidth <= 520;
+  const cardW = isCompact ? 72 : 92;
+  const cardH = isCompact ? 106 : 136;
+  const deck = document.querySelector('.draw-pile');
+  const dRect = deck ? deck.getBoundingClientRect() : null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const startX = dRect ? (dRect.left + dRect.width / 2 - cardW / 2) : (vw / 2 - cardW / 2);
+  const startY = dRect ? (dRect.top + dRect.height / 2 - cardH / 2) : (vh * 0.36 - cardH / 2);
+  const startScale = dRect && dRect.width ? (dRect.width / cardW) : 0.72;
+
+  const n = added.length;
+  const maxFanW = vw * (isCompact ? 0.72 : 0.78);
+  const idealStep = cardW * (n <= 2 ? 1.06 : n <= 4 ? 0.78 : 0.56);
+  const step = n > 1 ? Math.min(idealStep, (maxFanW - cardW) / (n - 1)) : 0;
+  const cScale = n === 1 ? (isCompact ? 1.18 : 1.32) : (isCompact ? 1.0 : 1.08);
+  const holdMs = n === 1 ? 520 : 660;
+  const stagger = 55;
+  const flyInMs = 260;
+  const holdEnd = 20 + (n - 1) * stagger + flyInMs + holdMs;
+
+  if (totalAdded > 1) {
+    const badge = document.createElement('div');
+    badge.className = 'draw-badge';
+    badge.textContent = `+${totalAdded} Kartu`;
+    badge.style.top = `${Math.round(vh * (isCompact ? 0.40 : 0.43) + (cardH * cScale) / 2 + 10)}px`;
+    layer.appendChild(badge);
+    drawTimers.push(setTimeout(() => badge.classList.add('show'), 40));
+    drawTimers.push(setTimeout(() => badge.classList.remove('show'), holdEnd - 80));
+    drawTimers.push(setTimeout(() => badge.remove(), holdEnd + 140));
+  }
+
+  added.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'draw-fly-card';
+    el.style.width = cardW + 'px';
+    el.style.height = cardH + 'px';
+    el.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(${startScale}) rotate(0deg)`;
+    el.style.zIndex = String(10 + i);
+    el.innerHTML = `<div class="df-inner"><div class="df-face df-back">${backSvg()}</div><div class="df-face df-front">${cardSvg(c)}</div></div>`;
+    layer.appendChild(el);
+    void el.offsetWidth;
+
+    const cx = vw / 2 - cardW / 2 + (i - (n - 1) / 2) * step;
+    const cy = vh * (isCompact ? 0.40 : 0.43) - cardH / 2 + Math.abs(i - (n - 1) / 2) * (n > 1 ? (isCompact ? 4 : 6) : 0);
+    const cRot = n > 1 ? (i - (n - 1) / 2) * Math.min(8, 22 / n) : 0;
+
+    drawTimers.push(setTimeout(() => {
+      el.style.transition = `transform ${flyInMs}ms cubic-bezier(.18, .9, .3, 1.08), opacity 180ms ease`;
+      el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${cScale}) rotate(${cRot}deg)`;
+      el.classList.add('is-flipped');
+    }, 20 + i * stagger));
+
+    drawTimers.push(setTimeout(() => {
+      const target = document.querySelector(`.hand-card[data-cid="${c.id}"]`) || document.querySelector('.my-hand');
+      const tRect = target ? target.getBoundingClientRect() : null;
+      const endX = tRect ? (tRect.left + tRect.width / 2 - cardW / 2) : (vw / 2 - cardW / 2);
+      const endY = tRect ? (tRect.top + tRect.height / 2 - cardH / 2) : (vh - cardH / 2 - 20);
+      const endScale = tRect && tRect.width && target.classList.contains('hand-card') ? (tRect.width / cardW) : 0.58;
+      el.style.transition = 'transform 260ms cubic-bezier(.4, 0, .2, 1), opacity 140ms ease 120ms';
+      el.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(${endScale}) rotate(0deg)`;
+      el.style.opacity = '0';
+    }, holdEnd + i * 35));
+
+    drawTimers.push(setTimeout(() => {
+      drawHideIds.delete(c.id);
+      const realCard = document.querySelector(`.hand-card[data-cid="${c.id}"]`);
+      if (realCard) realCard.classList.remove('draw-hidden');
+    }, holdEnd + i * 35 + 210));
+
+    drawTimers.push(setTimeout(() => {
+      el.remove();
+      if (layer && !layer.children.length) layer.remove();
+    }, holdEnd + i * 35 + 290));
+  });
+}
+
+/* === ANIMASI BUANG KARTU (KITA & LAWAN/BOT + EFEK SPESIAL) === */
+let prevTopId = null, prevCounts = null, prevTurn = null;
+let pendingPlay = null, playHideTopId = null, playAnimTimers = [];
+
+function clearPlayAnim() {
+  playAnimTimers.forEach(t => clearTimeout(t));
+  playAnimTimers = [];
+  playHideTopId = null;
+  const layer = document.getElementById('play-anim-layer');
+  if (layer) layer.remove();
+  document.querySelectorAll('.pile-item.play-hidden').forEach(el => el.classList.remove('play-hidden'));
+  const tw = document.querySelector('.table-wrap');
+  if (tw) tw.classList.remove('play-hit', 'play-hit-hard');
+}
+
+function getSpecialTag(card) {
+  if (!card) return null;
+  const v = String(card.v || '');
+  if (v === '+4') return { label: '+4!', cls: 'sp-p4', hard: true };
+  if (v === '+2') return { label: '+2!', cls: 'sp-p2', hard: true };
+  if (v === '⊘') return { label: 'SKIP!', cls: 'sp-skip', hard: false };
+  if (v === '⇄') return { label: 'BALIK!', cls: 'sp-rev', hard: false };
+  if (card.c === 'w' || v === '✦') return { label: 'WILD!', cls: 'sp-wild', hard: false };
+  return null;
+}
+
+function playDiscardAnim(card, actorIdx, isUs, isAlly, startRectOverride, accentColor) {
+  if (!card) return;
+  const pile = document.querySelector('.discard-pile');
+  if (!pile) return;
+
+  let layer = document.getElementById('play-anim-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'play-anim-layer';
+    layer.className = 'play-anim-layer';
+    document.body.appendChild(layer);
+  }
+
+  const topItem = pile.querySelector(`.pile-item[data-topid="${card.id}"]`) || pile.querySelector('.pile-item:last-child');
+  const pRect = pile.getBoundingClientRect();
+  const isCompact = window.innerHeight <= 460 || window.innerWidth <= 520;
+  const cardW = (topItem && topItem.offsetWidth) || pRect.width || (isCompact ? 56 : 74);
+  const cardH = (topItem && topItem.offsetHeight) || pRect.height || Math.round(cardW * 1.46);
+  const endCx = pRect.left + pRect.width / 2;
+  const endCy = pRect.top + pRect.height / 2;
+  const endX = endCx - cardW / 2;
+  const endY = endCy - cardH / 2;
+
+  let sRect = startRectOverride || null;
+  if (!sRect) {
+    if (isUs) {
+      const hand = document.querySelector('.my-hand');
+      if (hand) sRect = hand.getBoundingClientRect();
+    } else if (actorIdx !== null && actorIdx !== undefined) {
+      const seat = document.querySelector(`.opp-seat[data-pidx="${actorIdx}"] .opp-fan-box`)
+        || document.querySelector(`.opp-seat[data-pidx="${actorIdx}"]`);
+      if (seat) sRect = seat.getBoundingClientRect();
+    }
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const startCx = sRect ? (sRect.left + sRect.width / 2) : (vw / 2);
+  const startCy = sRect ? (sRect.top + sRect.height / 2) : (isUs ? vh - 70 : 70);
+  const startX = startCx - cardW / 2;
+  const startY = startCy - cardH / 2;
+  const startScale = isUs
+    ? (sRect && sRect.width ? Math.min(1.35, Math.max(0.85, sRect.width / cardW)) : 1.08)
+    : 0.56;
+  const startRot = isUs
+    ? Math.max(-14, Math.min(14, (startCx - endCx) / 22))
+    : (startCx < endCx - 30 ? -22 : startCx > endCx + 30 ? 22 : (Math.random() > 0.5 ? 10 : -10));
+
+  const flipIn = !isUs && !isAlly;
+  const flyMs = isUs ? 230 : 280;
+
+  const el = document.createElement('div');
+  el.className = 'play-fly-card' + (flipIn ? '' : ' is-flipped');
+  el.style.width = cardW + 'px';
+  el.style.height = cardH + 'px';
+  el.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(${startScale}) rotate(${startRot}deg)`;
+  el.innerHTML = `<div class="pf-inner"><div class="pf-face pf-back">${backSvg()}</div><div class="pf-face pf-front">${cardSvg(card)}</div></div>`;
+  layer.appendChild(el);
+  void el.offsetWidth;
+
+  el.style.transition = `transform ${flyMs}ms cubic-bezier(.18, .92, .32, 1.08)`;
+  el.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(1) rotate(-4deg)`;
+  if (flipIn) el.classList.add('is-flipped');
+
+  const special = getSpecialTag(card);
+
+  playAnimTimers.push(setTimeout(() => {
+    const ring = document.createElement('div');
+    ring.className = 'play-impact-ring' + (special ? ' is-special' : '');
+    const ringSize = Math.max(cardW, cardH) * (special ? 1.15 : 0.85);
+    ring.style.width = ringSize + 'px';
+    ring.style.height = ringSize + 'px';
+    ring.style.left = endCx + 'px';
+    ring.style.top = endCy + 'px';
+    if (special && accentColor) {
+      ring.style.borderColor = accentColor;
+      ring.style.boxShadow = `0 0 22px ${accentColor}, inset 0 0 12px ${accentColor}`;
+    }
+    layer.appendChild(ring);
+    void ring.offsetWidth;
+    ring.classList.add('boom');
+    playAnimTimers.push(setTimeout(() => {
+      ring.remove();
+      if (layer && !layer.children.length) layer.remove();
+    }, 420));
+
+    if (special) {
+      const pop = document.createElement('div');
+      pop.className = `play-special-pop ${special.cls}`;
+      pop.textContent = special.label;
+      pop.style.left = endCx + 'px';
+      pop.style.top = Math.max(46, endCy - cardH * 0.56) + 'px';
+      layer.appendChild(pop);
+      void pop.offsetWidth;
+      pop.classList.add('show');
+      playAnimTimers.push(setTimeout(() => {
+        pop.remove();
+        if (layer && !layer.children.length) layer.remove();
+      }, 640));
+
+      const tw = document.querySelector('.table-wrap');
+      if (tw) {
+        const hitCls = special.hard ? 'play-hit-hard' : 'play-hit';
+        tw.classList.remove('play-hit', 'play-hit-hard');
+        void tw.offsetWidth;
+        tw.classList.add(hitCls);
+        playAnimTimers.push(setTimeout(() => tw.classList.remove(hitCls), 280));
+      }
+    }
+  }, Math.max(80, flyMs - 30)));
+
+  playAnimTimers.push(setTimeout(() => {
+    if (playHideTopId === card.id) playHideTopId = null;
+    const realTop = document.querySelector(`.pile-item[data-topid="${card.id}"]`);
+    if (realTop) realTop.classList.remove('play-hidden');
+  }, flyMs - 15));
+
+  playAnimTimers.push(setTimeout(() => {
+    el.remove();
+    if (layer && !layer.children.length) layer.remove();
+  }, flyMs + 35));
 }
 
 splash();
