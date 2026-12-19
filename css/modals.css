@@ -321,3 +321,176 @@
   text-overflow: ellipsis;
   max-width: 215px;
 }
+
+/* ===== PODIUM HASIL PERTANDINGAN ===== */
+.rank-card.podium-mode {
+  width: min(92vw, 470px);
+  max-width: 470px;
+  max-height: 94dvh;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.podium-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+  padding-top: 4px;
+}
+
+.podium-stage.two-cols .pd-col {
+  max-width: 170px;
+}
+
+.pd-col {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 144px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: podiumRise .45s cubic-bezier(.18, .92, .32, 1.08) both;
+}
+
+.pd-col.r2 { animation-delay: .05s; }
+.pd-col.r3 { animation-delay: .12s; }
+.pd-col.r1 { animation-delay: .2s; }
+
+.pd-medal-wrap {
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5));
+}
+
+.pd-medal {
+  width: 46px;
+  height: 52px;
+  display: block;
+}
+
+.pd-col.r1 .pd-medal {
+  animation: medalBob 2.2s ease-in-out infinite;
+}
+
+.pd-body {
+  width: 100%;
+  border-radius: 16px 16px 10px 10px;
+  padding: 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  border: 2px solid rgba(255, 255, 255, .28);
+  border-bottom-width: 3px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), 0 8px 18px rgba(0, 0, 0, .42);
+}
+
+.pd-col.r1 .pd-body {
+  min-height: 158px;
+  border-color: #ffe033;
+  background: linear-gradient(180deg, rgba(161, 98, 7, .78), rgba(69, 26, 3, .92));
+  box-shadow: inset 0 2px 0 rgba(255, 241, 118, .45), 0 0 20px rgba(255, 224, 51, .28);
+}
+
+.pd-col.r2 .pd-body {
+  min-height: 130px;
+  border-color: #cbd5e1;
+  background: linear-gradient(180deg, rgba(71, 85, 105, .82), rgba(30, 41, 59, .92));
+}
+
+.pd-col.r3 .pd-body {
+  min-height: 108px;
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, rgba(124, 45, 18, .82), rgba(56, 20, 8, .92));
+}
+
+.pd-col.is-me .pd-name {
+  color: #7dd3fc;
+}
+
+.pd-col.is-team.tm0 .pd-body {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, rgba(2, 132, 199, .78), rgba(8, 47, 73, .94));
+  box-shadow: inset 0 2px 0 rgba(125, 211, 252, .38), 0 0 18px rgba(56, 189, 248, .25);
+}
+
+.pd-col.is-team.tm1 .pd-body {
+  border-color: #fb923c;
+  background: linear-gradient(180deg, rgba(234, 88, 12, .78), rgba(67, 20, 7, .94));
+  box-shadow: inset 0 2px 0 rgba(253, 186, 116, .38), 0 0 18px rgba(251, 146, 60, .25);
+}
+
+.pd-badge {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
+}
+
+.pd-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fffef5;
+  line-height: 1.15;
+  max-width: 100%;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+
+.pd-cards {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe033;
+  background: rgba(0, 0, 0, .38);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-top: auto;
+  white-space: nowrap;
+}
+
+.podium-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 10px;
+}
+
+.pd-extra {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, .1);
+  border: 1.5px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.pd-extra.is-me {
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+
+.pd-extra span {
+  color: #ffe033;
+}
+
+@keyframes podiumRise {
+  0% { opacity: 0; transform: translateY(22px) scale(.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes medalBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+

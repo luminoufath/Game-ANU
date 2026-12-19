@@ -302,39 +302,70 @@ function render() {
       : s.players.length >= 2;
 
     let lobbyListHtml = '';
-    if (isTeam) {
-      const colsHtml = [0, 1].map(tid => {
-        const tm = TEAMS[tid];
-        const members = s.players.map((p, i) => ({ ...p, i })).filter(p => p.team === tid);
-        const rows = members.map(p => {
-          const label = `${p.isBot ? '🤖 ' : ''}${esc(p.name)}${p.i === s.you ? ' (kamu)' : ''}${p.off ? ' (putus)' : ''}`;
-          return isHost
-            ? `<button class="team-chip" onclick="hostToggleTeam(${p.i})" title="Ketuk untuk pindah/tukar tim">${label} <span class="swap-ico">⇄</span></button>`
-            : `<div class="team-chip">${label}</div>`;
-        }).join('') || '<div class="team-empty">Kosong</div>';
-        return `
-        <div class="team-col ${tm.cls}">
-          <div class="team-col-hdr">${tm.icon} ${tm.name} <span>(${members.length}/2)</span></div>
-          <div class="team-members">${rows}</div>
-        </div>`;
-      }).join('');
-      const myTeam = s.players[s.you] ? s.players[s.you].team : 0;
-      const otherFull = s.players.filter(p => p.team === 1 - myTeam).length >= 2;
-      lobbyListHtml = `
-      <div class="team-grid">${colsHtml}</div>
-      ${isHost
-          ? '<p class="team-hint">Ketuk nama untuk pindah/tukar tim</p>'
-          : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
-    } else {
-      const chips = s.players.map((p, i) =>
-        `<div class="team-chip">${p.isBot ? '🤖 ' : ''}${esc(p.name)}${i === s.you ? ' (you)' : ''}${p.off ? ' (putus)' : ''}</div>`
-      ).join('');
-      lobbyListHtml = `
-      <div class="solo-box">
-        <div class="solo-box-hdr">👤 Pemain <span>(${s.players.length}/${maxP})</span></div>
-        <div class="solo-list">${chips}</div>
-      </div>`;
-    }
+ const plusSvg = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+   <line x1="12" y1="5" x2="12" y2="19"></line>
+   <line x1="5" y1="12" x2="19" y2="12"></line>
+ </svg>`;
+ const emptySlotHtml = `<div class="solo-slot empty" aria-label="Slot kosong"><span class="solo-slot-plus" aria-hidden="true">${plusSvg}</span></div>`;
+ const filledSlotHtml = (p, idx, opts = {}) => {
+   const isMe = idx === s.you;
+   const suffix = isMe ? (opts.meTxt || ' (you)') : '';
+   const nameTxt = `${p.isBot ? '🤖 ' : ''}${esc(p.name)}${suffix}${p.off ? ' (putus)' : ''}`;
+   const cls = `solo-slot filled${isMe ? ' is-me' : ''}${p.off ? ' is-off' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
+   const inner = `
+     ${opts.swapBadge ? '<span class="slot-swap" aria-hidden="true">⇄</span>' : ''}
+     <span class="solo-slot-av">${blankAvatarSvg()}</span>
+     <span class="solo-slot-name">${nameTxt}</span>`;
+   if (opts.onclick) {
+     return `<button type="button" class="${cls}" onclick="${opts.onclick}" title="${opts.title || ''}">${inner}</button>`;
+   }
+   return `<div class="${cls}">${inner}</div>`;
+ };
+
+ if (isTeam) {
+   const colsHtml = [0, 1].map(tid => {
+     const tm = TEAMS[tid];
+     const members = s.players.map((p, i) => ({ ...p, i })).filter(p => p.team === tid);
+     const slots = Array.from({ length: 2 }, (_, slotIdx) => {
+       const p = members[slotIdx];
+       if (!p) return emptySlotHtml;
+       return filledSlotHtml(p, p.i, {
+         meTxt: ' (kamu)',
+         extraCls: 'team-slot',
+         swapBadge: isHost,
+         onclick: isHost ? `hostToggleTeam(${p.i})` : '',
+         title: isHost ? 'Ketuk untuk pindah/tukar tim' : ''
+       });
+     }).join('');
+     return `
+     <div class="team-col ${tm.cls}">
+       <div class="team-col-hdr">${tm.icon} ${tm.name} <span>(${members.length}/2)</span></div>
+       <div class="team-slots">${slots}</div>
+     </div>`;
+   }).join('');
+   const myTeam = s.players[s.you] ? s.players[s.you].team : 0;
+   const otherFull = s.players.filter(p => p.team === 1 - myTeam).length >= 2;
+   lobbyListHtml = `
+   <div class="team-grid">${colsHtml}</div>
+   ${isHost
+       ? '<p class="team-hint">Ketuk pemain untuk pindah/tukar tim</p>'
+       : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
+ } else {
+   const visibleSlots = s.players.length > 4 ? 5 : 4;
+   const slots = Array.from({ length: visibleSlots }, (_, i) => {
+     const p = s.players[i];
+     if (!p) return emptySlotHtml;
+     return filledSlotHtml(p, i, {
+       meTxt: ' (you)',
+       extraCls: i === 4 ? 'slot-5' : ''
+     });
+   }).join('');
+   lobbyListHtml = `
+   <div class="solo-box">
+     <div class="solo-box-hdr">👤 Pemain <span>(${s.players.length}/${maxP})</span></div>
+     <div class="solo-slots">${slots}</div>
+   </div>`;
+ }
 
     $('#app').innerHTML = lobbyWrap(`
       <button class="lobby-back-ico" type="button" onclick="backToMenu()" title="Kembali ke Pilih Mode" aria-label="Kembali">
@@ -362,7 +393,7 @@ function render() {
         </div>
         <button class="btn full" onclick="start()" ${canStart ? '' : 'disabled'}>${isTeam && !canStart ? `Butuh 4 Pemain (${s.players.length}/4)` : `Mulai Main (${s.players.length}/${maxP})`}</button>
       ` : '<p class="lobby-wait-msg">Menunggu host memulai game…</p>'}
-    `, isTeam ? 'lobby-team' : '');
+    `, isTeam ? 'lobby-team' : 'lobby-solo');
     return;
   }
 
@@ -515,53 +546,101 @@ function render() {
     const ranks = s.ranks || s.players
       .map((p, idx) => ({ idx, name: p.name, n: p.n, isBot: p.isBot, team: p.team }))
       .sort((a, b) => a.idx === s.win ? -1 : b.idx === s.win ? 1 : a.n - b.n);
-    let modalTitle = 'HASIL PERTANDINGAN';
-    let rowsHtml = '';
+
+    const medalSvg = (rank) => {
+      const pal = {
+        1: { r1: '#ef4444', r2: '#b91c1c', c1: '#fff176', c2: '#f59e0b', ring: '#b45309', star: '#fffbe6' },
+        2: { r1: '#3b82f6', r2: '#1d4ed8', c1: '#f8fafc', c2: '#94a3b8', ring: '#475569', star: '#ffffff' },
+        3: { r1: '#a855f7', r2: '#7e22ce', c1: '#fdba74', c2: '#b45309', ring: '#78350f', star: '#fff7ed' }
+      }[rank] || { r1: '#64748b', r2: '#334155', c1: '#e2e8f0', c2: '#64748b', ring: '#334155', star: '#ffffff' };
+      return `<svg class="pd-medal" viewBox="0 0 48 54" aria-hidden="true">
+        <defs>
+          <linearGradient id="mg-${rank}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${pal.c1}"/>
+            <stop offset="100%" stop-color="${pal.c2}"/>
+          </linearGradient>
+        </defs>
+        <polygon points="10,2 21,2 25,20 17,21" fill="${pal.r1}"/>
+        <polygon points="27,2 38,2 31,21 23,20" fill="${pal.r2}"/>
+        <circle cx="24" cy="34" r="15.5" fill="url(#mg-${rank})" stroke="${pal.ring}" stroke-width="2.5"/>
+        <circle cx="24" cy="34" r="11" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+        <polygon points="24.0,26.8 25.9,31.4 30.8,31.8 27.0,35.0 28.2,39.8 24.0,37.2 19.8,39.8 21.0,35.0 17.2,31.8 22.1,31.4" fill="${pal.star}" stroke="${pal.ring}" stroke-width="1.1" stroke-linejoin="round"/>
+      </svg>`;
+    };
+
+    const badgeSvg = (rank) => {
+      const pal = {
+        1: { fill: '#facc15', stroke: '#92400e', text: '#451a03' },
+        2: { fill: '#cbd5e1', stroke: '#334155', text: '#0f172a' },
+        3: { fill: '#ea580c', stroke: '#431407', text: '#fff7ed' }
+      }[rank] || { fill: '#64748b', stroke: '#1e293b', text: '#ffffff' };
+      return `<svg class="pd-badge" viewBox="0 0 44 44" aria-hidden="true">
+        <polygon points="22.0,4.0 40.1,17.1 33.2,38.4 10.8,38.4 3.9,17.1" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="3" stroke-linejoin="round"/>
+        <text x="22" y="29" text-anchor="middle" fill="${pal.text}" font-size="18" font-weight="700" font-family="Fredoka, sans-serif">${rank}</text>
+      </svg>`;
+    };
+
+    let subTitle = '';
+    let podiumItems = [];
+    let extraHtml = '';
+
     if (isTeam) {
       const winTeam = s.players[s.win].team;
       const loseTeam = 1 - winTeam;
-      modalTitle = `${TEAMS[winTeam].name.toUpperCase()} MENANG!`;
-      rowsHtml = [winTeam, loseTeam].map((tid, pos) => {
+      subTitle = `${TEAMS[winTeam].name} menghabiskan kartu lebih dulu!`;
+      const teamData = [winTeam, loseTeam].map((tid, idx) => {
         const tm = TEAMS[tid];
         const members = ranks.filter(r => r.team === tid);
         const totalCards = members.reduce((sum, m) => sum + m.n, 0);
-        const hasMe = members.some(m => m.idx === s.you);
-        const namesTxt = members.map(m => `${m.isBot ? '🤖 ' : ''}${esc(m.name)}${m.idx === s.you ? ' (Kamu)' : ''} (${m.n})`).join(' • ');
-        return `
-        <div class="rank-row rank-team ${pos === 0 ? 'r1' : ''} ${hasMe ? 'me' : ''} ${tm.cls}">
-          <div class="rank-left">
-            <span class="rank-pos">${pos === 0 ? '🥇' : '🥈'}</span>
-            <div class="rank-team-info">
-              <span class="rank-name">${tm.icon} ${tm.name}</span>
-              <span class="rank-members">${namesTxt}</span>
-            </div>
-          </div>
-          <span class="rank-cards">${pos === 0 ? 'MENANG!' : totalCards + ' kartu'}</span>
-        </div>`;
-      }).join('');
+        return {
+          rank: idx + 1,
+          label: tm.name,
+          cardsTxt: `${totalCards} kartu`,
+          extraCls: `is-team ${tm.cls}`,
+          isMe: false
+        };
+      });
+      podiumItems = [teamData[1], teamData[0]];
     } else {
-      const medals = ['🥇', '🥈', '🥉'];
-      rowsHtml = ranks.map((r, pos) => {
-        const icon = medals[pos] || `#${pos + 1}`;
-        const isFirst = pos === 0;
-        const isMe = r.idx === s.you;
-        return `
-        <div class="rank-row ${isFirst ? 'r1' : ''} ${isMe ? 'me' : ''}">
-          <div class="rank-left">
-            <span class="rank-pos">${icon}</span>
-            <span class="rank-name">${r.isBot ? '🤖 ' : ''}${esc(r.name)}${isMe ? ' (Kamu)' : ''}</span>
-          </div>
-          <span class="rank-cards">${isFirst ? 'MENANG!' : r.n + ' kartu'}</span>
-        </div>`;
-      }).join('');
+      subTitle = `${esc(s.players[s.win].name)} menghabiskan kartu lebih dulu!`;
+      const soloData = ranks.map((r, idx) => ({
+        rank: idx + 1,
+        label: `${r.isBot ? '🤖 ' : ''}${esc(r.name)}${r.idx === s.you ? ' (Kamu)' : ''}`,
+        cardsTxt: `${r.n} kartu`,
+        extraCls: r.idx === s.you ? 'is-me' : '',
+        isMe: r.idx === s.you
+      }));
+      if (soloData.length === 2) {
+        podiumItems = [soloData[1], soloData[0]];
+      } else if (soloData.length >= 3) {
+        podiumItems = [soloData[1], soloData[0], soloData[2]];
+      } else {
+        podiumItems = soloData;
+      }
+      if (soloData.length > 3) {
+        extraHtml = `<div class="podium-extras">${soloData.slice(3).map(item =>
+          `<div class="pd-extra ${item.isMe ? 'is-me' : ''}">#${item.rank} ${item.label} • <span>${item.cardsTxt}</span></div>`
+        ).join('')}</div>`;
+      }
     }
+
+    const podiumColsHtml = podiumItems.map(item => `
+      <div class="pd-col r${item.rank} ${item.extraCls}">
+        <div class="pd-medal-wrap">${medalSvg(item.rank)}</div>
+        <div class="pd-body">
+          ${badgeSvg(item.rank)}
+          <div class="pd-name">${item.label}</div>
+          <div class="pd-cards">${item.cardsTxt}</div>
+        </div>
+      </div>`).join('');
 
     rankModalHtml = `
     <div class="rank-overlay">
-      <div class="rank-card">
-        <div class="rank-title">${modalTitle}</div>
-        <div class="rank-sub">${esc(s.players[s.win].name)} menghabiskan kartu lebih dulu!</div>
-        <div class="rank-list">${rowsHtml}</div>
+      <div class="rank-card podium-mode">
+        <div class="rank-title">HASIL PERTANDINGAN</div>
+        <div class="rank-sub">${subTitle}</div>
+        <div class="podium-stage ${podiumItems.length === 2 ? 'two-cols' : ''}">${podiumColsHtml}</div>
+        ${extraHtml}
         <div class="rank-actions">
           <button class="btn red" onclick="backToMenu()">Kembali ke Menu</button>
           ${isHost

@@ -328,3 +328,50 @@
     -webkit-text-stroke: 3.5px #052611;
   }
 }
+
+/* PODIUM HASIL PERTANDINGAN DI HP LANDSCAPE */
+@media (max-height: 460px) {
+  .rank-card.podium-mode { padding: 10px 14px 12px; width: min(92vw, 450px); }
+  .podium-stage { gap: 8px; margin: 2px 0 9px; padding-top: 2px; }
+  .pd-medal-wrap { margin-bottom: 2px; }
+  .pd-medal { width: 34px; height: 38px; }
+  .pd-body { padding: 8px 6px 7px; border-radius: 13px 13px 8px 8px; gap: 3px; }
+  .pd-col.r1 .pd-body { min-height: 120px; }
+  .pd-col.r2 .pd-body { min-height: 100px; }
+  .pd-col.r3 .pd-body { min-height: 82px; }
+  .pd-badge { width: 30px; height: 30px; }
+  .pd-name { font-size: 12px; line-height: 1.12; }
+  .pd-cards { font-size: 10.5px; padding: 1.5px 7px; }
+  .podium-extras { gap: 5px; margin: -2px 0 7px; }
+  .pd-extra { font-size: 10px; padding: 2px 8px; }
+}
+
+/* SLOT KOTAK SOLO & TEAM DI HP LANDSCAPE & PORTRAIT */
+@media (max-height: 460px) {
+  .lobby-wrap.lobby-solo-wrap { width: min(92%, 440px); }
+  .lobby-wrap.lobby-team-wrap { width: min(94%, 456px); }
+  .lobby.lobby-solo, .lobby.lobby-team { padding: 11px 12px; }
+  .solo-slots { gap: 6px; }
+  .team-slots { gap: 5px; }
+  .solo-slot { min-height: 76px; padding: 7px 4px 6px; gap: 4px; border-radius: 10px; }
+  .solo-slot-av { width: 34px; height: 34px; border-width: 2px; }
+  .solo-slot-plus svg { width: 22px; height: 22px; }
+  .solo-slot-name { font-size: 9.5px; line-height: 1.12; }
+  .slot-swap { top: 3px; right: 3px; font-size: 9px; padding: 1px 3px; }
+}
+
+@media (max-width: 520px) and (orientation: portrait) {
+  .lobby-wrap.lobby-solo-wrap,
+  .lobby-wrap.lobby-team-wrap { width: min(95%, 420px); }
+  .lobby.lobby-solo, .lobby.lobby-team { padding: 16px 10px; }
+  .solo-box { padding: 6px; }
+  .team-grid { gap: 6px; }
+  .team-col { padding: 6px 5px; }
+  .solo-slots { gap: 5px; }
+  .team-slots { gap: 4px; }
+  .solo-slot { min-height: 86px; padding: 8px 3px 6px; gap: 5px; border-radius: 10px; }
+  .solo-slot-av { width: 36px; height: 36px; border-width: 2px; }
+  .solo-slot-plus svg { width: 22px; height: 22px; }
+  .solo-slot-name { font-size: 9.5px; line-height: 1.12; }
+  .slot-swap { top: 3px; right: 3px; font-size: 9px; padding: 1px 3px; }
+}

@@ -1034,3 +1034,147 @@ button.team-chip:hover {
   justify-content: center;
   text-align: center;
 }
+
+/* === SLOT KOTAK PEMAIN (SOLO & TEAM) === */
+.lobby-wrap.lobby-solo-wrap {
+  width: min(94%, 460px);
+}
+
+.lobby-wrap.lobby-team-wrap {
+  width: min(94%, 480px);
+}
+
+.solo-slots {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.solo-slots .solo-slot {
+  grid-column: span 2;
+}
+
+.solo-slots .solo-slot.slot-5 {
+  grid-column: 4 / span 2;
+}
+
+.team-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.solo-slot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 102px;
+  font: inherit;
+  color: #fffffe;
+  border-radius: 12px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.solo-slot.empty {
+  background: rgba(255, 255, 255, .04);
+  border: 2px dashed rgba(255, 255, 255, .24);
+  color: rgba(255, 255, 255, .36);
+}
+
+.solo-slot-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: .8;
+}
+
+.solo-slot.filled {
+  background: rgba(255, 255, 255, .13);
+  border: 2px solid rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 10px rgba(0, 0, 0, .28);
+  animation: slotPop .25s cubic-bezier(.18, .92, .32, 1.08) both;
+}
+
+button.solo-slot.filled {
+  cursor: pointer;
+  transition: transform .12s, background .12s, border-color .12s;
+}
+
+button.solo-slot.filled:hover {
+  background: rgba(255, 255, 255, .24);
+  border-color: #ffe033;
+  transform: translateY(-2px);
+}
+
+button.solo-slot.filled:active {
+  transform: scale(.96);
+}
+
+.solo-slot.filled.is-me {
+  border-color: #ffe033;
+  background: rgba(255, 224, 51, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 118, .35), 0 0 12px rgba(255, 224, 51, .22);
+}
+
+.solo-slot.filled.is-off {
+  opacity: .55;
+}
+
+.slot-swap {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  line-height: 1;
+  color: #fffef5;
+  background: rgba(0, 0, 0, .42);
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 6px;
+  padding: 2px 3.5px;
+  pointer-events: none;
+}
+
+.solo-slot-av {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #fffffe;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
+  flex: none;
+  display: block;
+}
+
+.solo-slot-av svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.solo-slot-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fffffe;
+  line-height: 1.18;
+  max-width: 100%;
+  text-align: center;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+@keyframes slotPop {
+  0% { opacity: 0; transform: scale(.86); }
+  100% { opacity: 1; transform: scale(1); }
+}
