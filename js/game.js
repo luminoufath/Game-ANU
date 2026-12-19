@@ -465,8 +465,8 @@ function avatarHtml(p, idx, isTurn, teamTagHtml = '', extraCls = '') {
   return `
   <div class="avatar-card ${isTurn ? 'on' : ''} ${extraCls}" data-seat="${idx}">
     ${p.n === 1 && p.said ? '<div class="anu-flag">ANU!</div>' : ''}
+    <div class="av-pic">${blankAvatarSvg(idx)}</div>
     <div class="av-name" style="background:${a.tag}">${esc(p.name)}</div>
-    <div class="av-pic">${botSvg(idx)}</div>
     ${teamTagHtml}
     <div class="av-badge">${p.n}</div>
   </div>`;

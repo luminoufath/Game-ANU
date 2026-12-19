@@ -947,3 +947,33 @@ button.hand-card:not(:disabled):hover {
   70% { translate: -3px 2px; }
   88% { translate: 2px -1px; }
 }
+
+/* PP PEMAIN DI DALAM PERTANDINGAN */
+.av-pic {
+  overflow: hidden;
+  padding: 0;
+}
+
+.av-pic .pp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* === NAMA AVATAR DI BAWAH FOTO === */
+.avatar-card .av-pic {
+  border-radius: 7px 7px 0 0;
+}
+
+.avatar-card .av-name {
+  margin: 0;
+  border-radius: 0 0 7px 7px;
+}
+
+.avatar-card .av-badge,
+.avatar-card .team-tag {
+  top: -6px;
+  bottom: auto;
+}

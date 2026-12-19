@@ -77,6 +77,12 @@ function enterHub() {
   openMode();
 }
 
+const PP_MENU = 'assets/pp0.jpeg';
+
+function menuAvatarHtml() {
+  return `<img class="pp-img" src="${PP_MENU}" alt="" draggable="false">`;
+}
+
 /* FOTO PROFIL KOSONG GAYA WHATSAPP (INLINE SVG) */
 /* 5 FOTO PROFIL TETAP (TIDAK BISA DIUBAH DI GAME) */
 const PP_PHOTOS = [
@@ -119,7 +125,7 @@ function openMode(msg = '') {
   <div class="hub-screen">
     <header class="hub-topbar">
       <button class="hub-profile" type="button" onclick="openProfileModal()" title="Ubah nama">
-        <span class="hub-avatar">${blankAvatarSvg()}</span>
+       <span class="hub-avatar">${menuAvatarHtml()}</span>
         <span class="hub-profile-txt">
           <span class="hub-profile-name">${esc(savedName)}</span>
           <span class="hub-profile-sub">Ketuk untuk ubah</span>
@@ -186,7 +192,7 @@ function openProfileModal() {
   d.innerHTML = `
     <div class="spin-box profile-box">
       <div class="spin-title">Profil Kamu</div>
-      <div class="profile-preview-av">${blankAvatarSvg()}</div>
+      <div class="profile-preview-av">${menuAvatarHtml()}</div>
       <input id="profile-name-input" class="profile-input" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}" onkeydown="if(event.key==='Enter')saveProfileName()">
       <div class="menu-btns">
         <button class="btn red sm" type="button" onclick="removeProfileModal()">Batal</button>
@@ -610,12 +616,13 @@ function render() {
     } else {
       subTitle = `${esc(s.players[s.win].name)} menghabiskan kartu lebih dulu!`;
       const soloData = ranks.map((r, idx) => ({
-        rank: idx + 1,
-        label: `${r.isBot ? '🤖 ' : ''}${esc(r.name)}${r.idx === s.you ? ' (Kamu)' : ''}`,
-        cardsTxt: `${r.n} kartu`,
-        extraCls: r.idx === s.you ? 'is-me' : '',
-        isMe: r.idx === s.you
-      }));
+     rank: idx + 1,
+     ppIdx: r.idx,
+     label: `${r.isBot ? '🤖 ' : ''}${esc(r.name)}${r.idx === s.you ? ' (Kamu)' : ''}`,
+     cardsTxt: `${r.n} kartu`,
+     extraCls: r.idx === s.you ? 'is-me' : '',
+     isMe: r.idx === s.you
+   }));
       if (soloData.length === 2) {
         podiumItems = [soloData[1], soloData[0]];
       } else if (soloData.length >= 3) {
@@ -630,15 +637,20 @@ function render() {
       }
     }
 
-    const podiumColsHtml = podiumItems.map(item => `
-      <div class="pd-col r${item.rank} ${item.extraCls}">
-        <div class="pd-medal-wrap">${medalSvg(item.rank)}</div>
-        <div class="pd-body">
-          ${badgeSvg(item.rank)}
-          <div class="pd-name">${item.label}</div>
-          <div class="pd-cards">${item.cardsTxt}</div>
-        </div>
-      </div>`).join('');
+    const podiumColsHtml = podiumItems.map(item => {
+   const topHtml = (!isTeam && item.ppIdx !== undefined)
+     ? `<div class="pd-pp">${blankAvatarSvg(item.ppIdx)}</div>`
+     : medalSvg(item.rank);
+   return `
+   <div class="pd-col r${item.rank} ${item.extraCls}">
+     <div class="pd-medal-wrap">${topHtml}</div>
+     <div class="pd-body">
+       ${badgeSvg(item.rank)}
+       <div class="pd-name">${item.label}</div>
+       <div class="pd-cards">${item.cardsTxt}</div>
+     </div>
+   </div>`;
+ }).join('');
 
     rankModalHtml = `
     <div class="rank-overlay">
