@@ -78,12 +78,18 @@ function enterHub() {
 }
 
 /* FOTO PROFIL KOSONG GAYA WHATSAPP (INLINE SVG) */
-function blankAvatarSvg() {
-  return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
-    <rect width="64" height="64" fill="#aebac1"/>
-    <circle cx="32" cy="24" r="11.5" fill="#f1f5f9"/>
-    <path d="M8 66 C8 46.5 18.5 39.5 32 39.5 C45.5 39.5 56 46.5 56 66 Z" fill="#f1f5f9"/>
-  </svg>`;
+/* 5 FOTO PROFIL TETAP (TIDAK BISA DIUBAH DI GAME) */
+const PP_PHOTOS = [
+  'assets/pp1.jpeg',
+  'assets/pp2.jpeg',
+  'assets/pp3.jpeg',
+  'assets/pp4.jpeg',
+  'assets/pp5.jpeg'
+];
+
+function blankAvatarSvg(idx = 0) {
+  const safeIdx = Math.abs(Number(idx) || 0) % PP_PHOTOS.length;
+  return `<img class="pp-img" src="${PP_PHOTOS[safeIdx]}" alt="" draggable="false">`;
 }
 
 /* 2B. LAYAR HUB: PROFIL ATAS + 2 KARTU MODE (SOLO & TEAM) + GABUNG ROOM */
@@ -116,7 +122,7 @@ function openMode(msg = '') {
         <span class="hub-avatar">${blankAvatarSvg()}</span>
         <span class="hub-profile-txt">
           <span class="hub-profile-name">${esc(savedName)}</span>
-          <span class="hub-profile-sub">Ketuk untuk ubah nama</span>
+          <span class="hub-profile-sub">Ketuk untuk ubah</span>
         </span>
       </button>
       <div class="hub-brand">ANU!</div>
@@ -314,7 +320,7 @@ function render() {
    const cls = `solo-slot filled${isMe ? ' is-me' : ''}${p.off ? ' is-off' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
    const inner = `
      ${opts.swapBadge ? '<span class="slot-swap" aria-hidden="true">⇄</span>' : ''}
-     <span class="solo-slot-av">${blankAvatarSvg()}</span>
+     <span class="solo-slot-av">${blankAvatarSvg(idx)}</span>
      <span class="solo-slot-name">${nameTxt}</span>`;
    if (opts.onclick) {
      return `<button type="button" class="${cls}" onclick="${opts.onclick}" title="${opts.title || ''}">${inner}</button>`;
