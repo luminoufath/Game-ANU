@@ -55,53 +55,158 @@ function lobbyWrap(inner, extraCls = '') {
   </div>`;
 }
 
-/* 2. MAIN MENU: HANYA NAMA + BIKIN ROOM & GABUNG */
+/* 2. LAYAR AWAL: HANYA NAMA + TOMBOL MASUK */
 function home(msg = '') {
   $('#app').innerHTML = lobbyWrap(`
     <div class="anu-emblem">ANU!</div>
     <div class="sub">Game Kartu Judi (tapi boong)</div>
     ${msg ? `<p class="lobby-error">${esc(msg)}</p>` : ''}
-    <input id="name" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}">
-    <div class="menu-btns">
-      <button class="btn" onclick="openModeClick()">Bikin Room</button>
-      <button class="btn sec" onclick="openJoinClick()">Gabung</button>
-    </div>
+    <input id="name" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}" onkeydown="if(event.key==='Enter')enterHub()">
+    <button class="btn full" onclick="enterHub()">Masuk</button>
   `);
 }
 
-/* 2B. PILIH MODE PERMAINAN (SOLO / FREE-FOR-ALL VS TIM 2 VS 2) */
-function openModeClick() {
+function enterHub() {
   const name = myName();
   if (!name) return;
+  try { localStorage.setItem('anu_name', name); } catch (e) { }
+  if (initRoom && !initRoomUsed) {
+    initRoomUsed = true;
+    return openJoin();
+  }
   openMode();
 }
 
-function openMode() {
-  if (!savedName) return home();
-  $('#app').innerHTML = lobbyWrap(`
-    <div class="anu-emblem">ANU!</div>
-    <div class="sub">Hai, ${esc(savedName)}! Pilih mode permainan</div>
-    <div class="mode-grid">
-      <button class="mode-card" onclick="create('solo')">
-        <span class="mode-icon">👤</span>
-        <span class="mode-name">SOLO</span>
-        <span class="mode-desc">1–5 player</span>
+/* FOTO PROFIL KOSONG GAYA WHATSAPP (INLINE SVG) */
+function blankAvatarSvg() {
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+    <rect width="64" height="64" fill="#aebac1"/>
+    <circle cx="32" cy="24" r="11.5" fill="#f1f5f9"/>
+    <path d="M8 66 C8 46.5 18.5 39.5 32 39.5 C45.5 39.5 56 46.5 56 66 Z" fill="#f1f5f9"/>
+  </svg>`;
+}
+
+/* 2B. LAYAR HUB: PROFIL ATAS + 2 KARTU MODE (SOLO & TEAM) + GABUNG ROOM */
+/* 2B. LAYAR HUB: PROFIL ATAS + 3 KARTU (SOLO, TEAM, GABUNG) */
+function openMode(msg = '') {
+  if (!savedName) return home(msg);
+  removeProfileModal();
+  const soloFan = [
+    { c: 'r', v: '+2' },
+    { c: 'm', v: '7' },
+    { c: 'u', v: '⊘' }
+  ].map((card, i) => `<div class="hc-mini hc-m${i + 1}">${cardSvg(card)}</div>`).join('');
+
+  const teamFan = [
+    { c: 't', v: '⇄' },
+    { c: 'w', v: '✦' },
+    { c: 'r', v: '+4' }
+  ].map((card, i) => `<div class="hc-mini hc-m${i + 1}">${cardSvg(card)}</div>`).join('');
+
+  const joinFan = [
+    { c: 'm', v: '+2' },
+    { c: 'u', v: '⇄' },
+    { c: 't', v: '7' }
+  ].map((card, i) => `<div class="hc-mini hc-m${i + 1}">${cardSvg(card)}</div>`).join('');
+
+  $('#app').innerHTML = `
+  <div class="hub-screen">
+    <header class="hub-topbar">
+      <button class="hub-profile" type="button" onclick="openProfileModal()" title="Ubah nama">
+        <span class="hub-avatar">${blankAvatarSvg()}</span>
+        <span class="hub-profile-txt">
+          <span class="hub-profile-name">${esc(savedName)}</span>
+          <span class="hub-profile-sub">Ketuk untuk ubah nama</span>
+        </span>
       </button>
-      <button class="mode-card team" onclick="create('team')">
-        <span class="mode-icon">👥vs👥</span>
-        <span class="mode-name">TEAM</span>
-        <span class="mode-desc">2 vs 2</span>
-      </button>
-    </div>
-    <button class="btn red full" onclick="home()">Kembali</button>
-  `);
+      <div class="hub-brand">ANU!</div>
+    </header>
+
+    <main class="hub-center">
+      ${msg ? `<p class="hub-error">${esc(msg)}</p>` : ''}
+      <div class="hub-heading">Pilih Mode Permainan</div>
+      <div class="hub-cards">
+        <button class="hub-card solo" type="button" onclick="create('solo')">
+          <div class="hub-card-inner">
+            <div class="hub-card-oval"></div>
+            <div class="hub-card-art">${soloFan}</div>
+            <div class="hub-card-title">SOLO</div>
+            <div class="hub-card-pill">1–5 Pemain</div>
+          </div>
+        </button>
+
+        <button class="hub-card team" type="button" onclick="create('team')">
+          <div class="hub-card-inner">
+            <div class="hub-card-oval"></div>
+            <div class="hub-card-art">${teamFan}</div>
+            <div class="hub-card-title">TEAM</div>
+            <div class="hub-card-pill">2 vs 2</div>
+          </div>
+        </button>
+
+        <button class="hub-card join" type="button" onclick="openJoin()">
+          <div class="hub-card-inner">
+            <div class="hub-card-oval"></div>
+            <div class="hub-card-art">${joinFan}</div>
+            <div class="hub-card-title">JOIN</div>
+            <div class="hub-card-pill">Kode Room</div>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <footer class="hub-bottom">
+      <span class="hub-hint">Silahkan Buat Room atau Join</span>
+    </footer>
+  </div>`;
+}
+
+function openModeClick() {
+  enterHub();
+}
+
+function openProfileModal() {
+  removeProfileModal();
+  const d = document.createElement('div');
+  d.id = 'profile-overlay';
+  d.className = 'spin-overlay';
+  d.onclick = e => { if (e.target === d) removeProfileModal(); };
+  d.innerHTML = `
+    <div class="spin-box profile-box">
+      <div class="spin-title">Profil Kamu</div>
+      <div class="profile-preview-av">${blankAvatarSvg()}</div>
+      <input id="profile-name-input" class="profile-input" maxlength="12" placeholder="Nama kamu" value="${esc(savedName)}" onkeydown="if(event.key==='Enter')saveProfileName()">
+      <div class="menu-btns">
+        <button class="btn red sm" type="button" onclick="removeProfileModal()">Batal</button>
+        <button class="btn sm" type="button" onclick="saveProfileName()">Simpan</button>
+      </div>
+      <button class="btn sec sm full" style="margin-top:8px" type="button" onclick="removeProfileModal();home()">Kembali ke Layar Awal</button>
+    </div>`;
+  document.body.appendChild(d);
+  setTimeout(() => {
+    const inp = $('#profile-name-input');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function removeProfileModal() {
+  const el = document.getElementById('profile-overlay');
+  if (el) el.remove();
+}
+
+function saveProfileName() {
+  const el = $('#profile-name-input');
+  const n = (el ? el.value : '').trim().slice(0, 12);
+  if (!n) return alert('Isi nama dulu');
+  savedName = n;
+  try { localStorage.setItem('anu_name', savedName); } catch (e) { }
+  removeProfileModal();
+  openMode();
 }
 
 /* 3. JOIN ROOM MENU (MUNCUL SAAT KLIK GABUNG) */
 function openJoinClick() {
-  const name = myName();
-  if (!name) return;
-  openJoin();
+  enterHub();
 }
 
 function openJoin(msg = '') {
@@ -110,9 +215,9 @@ function openJoin(msg = '') {
     <div class="anu-emblem">ANU!</div>
     <div class="sub">Hai, ${esc(savedName)}! Masukkan kode room</div>
     ${msg ? `<p class="lobby-error">${esc(msg)}</p>` : ''}
-    <input id="code" class="code-input" maxlength="5" placeholder="Kode room" value="${esc(code || initRoom)}">
+    <input id="code" class="code-input" maxlength="5" placeholder="Kode room" value="${esc(code || initRoom)}" onkeydown="if(event.key==='Enter')join()">
     <div class="menu-btns">
-      <button class="btn red" onclick="code='';home()">Kembali</button>
+      <button class="btn red" onclick="code='';openMode()">Kembali</button>
       <button class="btn sec" onclick="join()">Gabung</button>
     </div>
   `);
@@ -125,6 +230,7 @@ function backToMenu() {
   clearTimeout(spinTimer);
   removeSpinOverlay();
   removeAllyOverlay();
+  removeProfileModal();
   if (mq) {
     try { mq.end(true); } catch (e) { }
   }
@@ -138,12 +244,12 @@ function backToMenu() {
   V = null;
   wild = null;
   last = '';
-  home();
+  savedName ? openMode() : home();
 }
 
 function myName() {
   const el = $('#name');
-  const n = (el ? el.value : savedName).trim();
+  const n = (el ? el.value : savedName).trim().slice(0, 12);
   if (!n) {
     alert('Isi nama dulu');
     return '';
@@ -154,6 +260,7 @@ function myName() {
 
 function wait(t) {
   $('#app').innerHTML = lobbyWrap(`
+    <button class="lobby-back-ico" type="button" onclick="backToMenu()" title="Kembali ke Pilih Mode" aria-label="Kembali">←</button>
     <div class="anu-emblem">ANU!</div>
     <p style="margin:14px 0">${t}</p>
     <button class="btn sec" onclick="backToMenu()">Batal</button>
@@ -215,6 +322,12 @@ function render() {
     }
 
     $('#app').innerHTML = lobbyWrap(`
+      <button class="lobby-back-ico" type="button" onclick="backToMenu()" title="Kembali ke Pilih Mode" aria-label="Kembali">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14L4 9l5-5"/>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+        </svg>
+      </button>
       <div class="anu-emblem">ANU!</div>
       <p class="lobby-label">Kode Room</p>
       <div class="lobby-code-row">

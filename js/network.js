@@ -43,7 +43,9 @@ try {
 }
 
 let mq, conn, isHost = false, code = '', P = [], G = null, V = null, wild = null, muted = false;
-let botTimer = null, catchTimer = null, connTimer = null, savedName = '', entering = false;
+let botTimer = null, catchTimer = null, connTimer = null, entering = false, initRoomUsed = false;
+let savedName = '';
+try { savedName = (localStorage.getItem('anu_name') || '').slice(0, 12); } catch (e) { }
 let gameMode = 'solo', allyOpen = false;
 
 /* MQTT MULTIPLAYER ENGINE */
@@ -75,7 +77,7 @@ function fail(msg, toJoin = false) {
   isHost = false;
   gameMode = 'solo';
   V = null;
-  toJoin ? openJoin(msg) : home(msg);
+ toJoin ? openJoin(msg) : (savedName ? openMode(msg) : home(msg));
 }
 
 const maxPlayers = () => (gameMode === 'team' ? 4 : 5);

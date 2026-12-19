@@ -124,3 +124,207 @@
   .fc4 { transform: translate(46px, 9px) rotate(15deg); }
   .fc5 { transform: translate(88px, 26px) rotate(30deg); }
 }
+
+/* HUB PROFIL & KARTU MODE DI HP LANDSCAPE */
+@media (max-height: 460px) {
+  .hub-screen {
+    padding: 9px 16px 11px;
+    gap: 6px;
+  }
+  .hub-avatar {
+    width: 34px;
+    height: 34px;
+    border-width: 2px;
+  }
+  .hub-profile {
+    padding: 3px 12px 3px 3px;
+    gap: 8px;
+  }
+  .hub-profile-name {
+    font-size: 13.5px;
+    max-width: 140px;
+  }
+  .hub-profile-sub {
+    font-size: 9px;
+  }
+  .hub-brand {
+    font-size: 24px;
+    -webkit-text-stroke: 3px #1a0800;
+  }
+  .hub-center {
+    gap: 7px;
+  }
+  .hub-heading {
+    font-size: 11px;
+    padding: 3px 12px;
+  }
+  .hub-cards {
+    gap: 16px;
+  }
+  .hub-card {
+    width: min(36vw, 178px);
+    height: 196px;
+    border-width: 3px;
+    border-radius: 18px;
+    padding: 4px;
+  }
+  .hub-card-inner {
+    border-radius: 13px;
+    padding: 8px 6px;
+  }
+  .hub-card-art {
+    width: 96px;
+    height: 66px;
+    margin-bottom: 2px;
+  }
+  .hc-mini {
+    width: 38px;
+    height: 56px;
+    margin-left: -19px;
+    top: 4px;
+  }
+  .hc-m1 { transform: translate(-20px, 6px) rotate(-18deg); }
+  .hc-m3 { transform: translate(20px, 6px) rotate(18deg); }
+  .hub-card-title {
+    font-size: 22px;
+    -webkit-text-stroke: 3.5px #1a0800;
+    margin: 0 0 5px;
+  }
+  .hub-card.team .hub-card-title {
+    -webkit-text-stroke: 3.5px #06182c;
+  }
+  .hub-card-pill {
+    font-size: 10px;
+    padding: 2px 9px;
+    margin-bottom: 3px;
+  }
+  .hub-card-note {
+    font-size: 9.5px;
+  }
+  .hub-hint {
+    font-size: 10.5px;
+  }
+  .hub-join-btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
+  .lobby-back-ico {
+    height: 24px;
+    padding: 0 8px;
+    top: 9px;
+    left: 9px;
+    font-size: 10px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+  .profile-preview-av {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 8px;
+  }
+}
+
+/* HUB DI HP PORTRAIT */
+@media (max-width: 520px) and (orientation: portrait) {
+  .hub-screen {
+    padding: 12px 14px 16px;
+  }
+  .hub-profile-name {
+    max-width: 125px;
+    font-size: 14.5px;
+  }
+  .hub-brand {
+    font-size: 26px;
+    -webkit-text-stroke: 3px #1a0800;
+  }
+  .hub-cards {
+    gap: 12px;
+  }
+  .hub-card {
+    width: 46vw;
+    height: 230px;
+    border-width: 3px;
+    padding: 4px;
+  }
+  .hub-card-art {
+    width: 96px;
+    height: 74px;
+  }
+  .hc-mini {
+    width: 42px;
+    height: 62px;
+    margin-left: -21px;
+  }
+  .hc-m1 { transform: translate(-20px, 6px) rotate(-18deg); }
+  .hc-m3 { transform: translate(20px, 6px) rotate(18deg); }
+  .hub-card-title {
+    font-size: 24px;
+    -webkit-text-stroke: 4px #1a0800;
+  }
+  .hub-card.team .hub-card-title {
+    -webkit-text-stroke: 4px #06182c;
+  }
+  .hub-bottom {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hub-hint {
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .hub-join-btn {
+    width: 100%;
+  }
+  .lobby-back-ico {
+    height: 24px;
+    padding: 0 7px;
+    top: 10px;
+    left: 9px;
+    font-size: 10px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+}
+
+/* === 3 KARTU HUB DI HP LANDSCAPE & PORTRAIT === */
+@media (max-height: 460px) {
+  .hub-cards {
+    gap: 14px;
+    max-width: 620px;
+  }
+  .hub-card {
+    width: min(27vw, 178px);
+    height: 196px;
+  }
+  .hub-card.join .hub-card-title {
+    font-size: 19px;
+    letter-spacing: .5px;
+    -webkit-text-stroke: 3.5px #052611;
+  }
+}
+
+@media (max-width: 520px) and (orientation: portrait) {
+  .hub-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 380px;
+    justify-items: center;
+  }
+  .hub-card {
+    width: 100%;
+    max-width: 176px;
+    height: 196px;
+  }
+  .hub-card.join {
+    grid-column: 1 / -1;
+    width: 48%;
+    min-width: 152px;
+  }
+  .hub-card.join .hub-card-title {
+    font-size: 20px;
+    letter-spacing: .5px;
+    -webkit-text-stroke: 3.5px #052611;
+  }
+}

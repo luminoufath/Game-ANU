@@ -578,3 +578,459 @@ button.team-chip:hover {
 .solo-box .team-chip {
   font-size: 12.5px;
 }
+
+/* === BACK BUTTON DI LOBBY ROOM === */
+/* === BACK BUTTON DI LOBBY ROOM (KIRI ATAS) === */
+.lobby-back-ico {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 224, 51, .45);
+  background: rgba(255, 255, 255, .09);
+  color: #ffe033;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .12s, background .12s, border-color .12s;
+  z-index: 4;
+}
+
+.lobby-back-ico svg {
+  flex: none;
+}
+
+.lobby-back-ico:hover {
+  background: rgba(255, 224, 51, .2);
+  border-color: #ffe033;
+  transform: translateX(-1px);
+}
+
+.lobby-back-ico:active {
+  transform: scale(.95);
+}
+
+/* === LAYAR HUB (PROFIL ATAS + 2 KARTU MODE + GABUNG ROOM) === */
+.hub-screen {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 20px 16px;
+  gap: 10px;
+}
+
+.hub-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.hub-profile {
+  font: inherit;
+  color: #fffffe;
+  background: rgba(26, 9, 11, .78);
+  border: 2px solid rgba(255, 215, 90, .48);
+  border-radius: 999px;
+  padding: 4px 16px 4px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(6px);
+  transition: transform .14s, border-color .14s, filter .14s;
+  max-width: 72vw;
+}
+
+.hub-profile:hover {
+  border-color: #ffe033;
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.hub-profile:active {
+  transform: translateY(1px);
+}
+
+.hub-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #fffffe;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  flex: none;
+  display: block;
+}
+
+.hub-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hub-profile-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.hub-profile-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffe033;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.hub-profile-sub {
+  font-size: 10.5px;
+  color: #ffdca8;
+  opacity: .85;
+}
+
+.hub-brand {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: #ffe033;
+  -webkit-text-stroke: 4px #1a0800;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #b82514, 0 8px 18px rgba(0, 0, 0, .7);
+  transform: rotate(-6deg);
+  flex: none;
+}
+
+.hub-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+.hub-error {
+  background: rgba(127, 29, 29, .75);
+  border: 1.5px solid #ff8a80;
+  color: #ffe4e6;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hub-heading {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #ffe8a3;
+  background: rgba(20, 7, 9, .55);
+  border: 1.5px solid rgba(255, 224, 51, .35);
+  border-radius: 999px;
+  padding: 5px 16px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+}
+
+.hub-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.hub-card {
+  font: inherit;
+  border: 4px solid #fffffe;
+  border-radius: 22px;
+  padding: 6px;
+  width: min(44vw, 210px);
+  height: 278px;
+  background: #fffffe;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .65);
+  transition: transform .18s cubic-bezier(.2, 1.1, .4, 1), box-shadow .18s, border-color .18s;
+  position: relative;
+}
+
+.hub-card.solo {
+  border-color: #ffe033;
+  background: linear-gradient(180deg, #fff6c2, #ffe033);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .68), 0 0 26px rgba(255, 224, 51, .45);
+}
+
+.hub-card.team {
+  border-color: #7dd3fc;
+  background: linear-gradient(180deg, #e0f2fe, #38bdf8);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .68), 0 0 24px rgba(56, 189, 248, .38);
+}
+
+.hub-card:hover {
+  transform: translateY(-7px) scale(1.03);
+}
+
+.hub-card.solo:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .75), 0 0 36px rgba(255, 224, 51, .75);
+}
+
+.hub-card.team:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .75), 0 0 36px rgba(56, 189, 248, .72);
+}
+
+.hub-card:active {
+  transform: translateY(-1px) scale(.98);
+}
+
+.hub-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #14080a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+}
+
+.hub-card.team .hub-card-inner {
+  background: #091322;
+}
+
+.hub-card-oval {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff4d4d 0%, #c81e1e 68%, #7f0d0d 100%);
+  border: 3px solid rgba(255, 255, 255, .28);
+  transform: translate(-50%, -50%) rotate(-24deg);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .32);
+  pointer-events: none;
+}
+
+.hub-card.team .hub-card-oval {
+  background: radial-gradient(circle at 35% 30%, #38bdf8 0%, #1565c0 68%, #0a2e5c 100%);
+}
+
+.hub-card-art {
+  position: relative;
+  z-index: 2;
+  width: 118px;
+  height: 92px;
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+
+.hc-mini {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 52px;
+  height: 76px;
+  margin-left: -26px;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .55));
+}
+
+.hc-mini svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hc-m1 { transform: translate(-26px, 8px) rotate(-18deg); z-index: 1; }
+.hc-m2 { transform: translate(0, 0) rotate(0deg); z-index: 3; }
+.hc-m3 { transform: translate(26px, 8px) rotate(18deg); z-index: 2; }
+
+.hub-card-title {
+  position: relative;
+  z-index: 3;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  color: #ffe033;
+  -webkit-text-stroke: 5px #1a0800;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #7a1c08, 0 8px 16px rgba(0, 0, 0, .75);
+  margin: 2px 0 8px;
+}
+
+.hub-card.team .hub-card-title {
+  color: #e0f2fe;
+  -webkit-text-stroke: 5px #06182c;
+  text-shadow: 0 4px 0 #0c4a6e, 0 8px 16px rgba(0, 0, 0, .75);
+}
+
+.hub-card-pill {
+  position: relative;
+  z-index: 3;
+  background: rgba(15, 6, 8, .78);
+  border: 1.5px solid #ffe033;
+  color: #ffe033;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.hub-card.team .hub-card-pill {
+  background: rgba(6, 20, 38, .82);
+  border-color: #7dd3fc;
+  color: #bae6fd;
+}
+
+.hub-card-note {
+  position: relative;
+  z-index: 3;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff3d1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+
+.hub-card.team .hub-card-note {
+  color: #e0f2fe;
+}
+
+.hub-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.hub-hint {
+  font-size: 12.5px;
+  color: #ffdca8;
+  opacity: .92;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+}
+
+.hub-join-btn {
+  padding: 11px 22px;
+  font-size: 15px;
+  border-radius: 14px;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* MODAL UBAH NAMA PROFIL */
+.profile-box {
+  max-width: 320px;
+}
+
+.profile-preview-av {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #fffffe;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .55);
+  margin: 0 auto 12px;
+}
+
+.profile-preview-av svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.profile-input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  border: 2px solid rgba(255, 255, 255, .28);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, .5);
+  color: #fffffe;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.profile-input:focus {
+  border-color: #ffe033;
+  box-shadow: 0 0 0 3px rgba(255, 224, 51, .25);
+}
+
+/* === KARTU KE-3: GABUNG ROOM & LAYOUT 3 KARTU === */
+.hub-cards {
+  max-width: 760px;
+}
+
+.hub-card {
+  width: min(28vw, 210px);
+}
+
+.hub-card.join {
+  border-color: #4ade80;
+  background: linear-gradient(180deg, #dcfce7, #22c55e);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .68), 0 0 24px rgba(34, 197, 94, .4);
+}
+
+.hub-card.join:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .75), 0 0 36px rgba(74, 222, 128, .72);
+}
+
+.hub-card.join .hub-card-inner {
+  background: #061b0e;
+}
+
+.hub-card.join .hub-card-oval {
+  background: radial-gradient(circle at 35% 30%, #4ade80 0%, #16a34a 68%, #0a4d22 100%);
+}
+
+.hub-card.join .hub-card-title {
+  font-size: 25px;
+  letter-spacing: 1px;
+  color: #dcfce7;
+  -webkit-text-stroke: 4.5px #052611;
+  text-shadow: 0 4px 0 #14532d, 0 8px 16px rgba(0, 0, 0, .75);
+}
+
+.hub-card.join .hub-card-pill {
+  background: rgba(5, 28, 13, .82);
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+
+.hub-bottom {
+  justify-content: center;
+  text-align: center;
+}
