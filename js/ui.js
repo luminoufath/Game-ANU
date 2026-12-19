@@ -606,6 +606,7 @@ function render() {
         const totalCards = members.reduce((sum, m) => sum + m.n, 0);
         return {
           rank: idx + 1,
+          ppIdxs: members.map(m => m.idx),
           label: tm.name,
           cardsTxt: `${totalCards} kartu`,
           extraCls: `is-team ${tm.cls}`,
@@ -638,19 +639,24 @@ function render() {
     }
 
     const podiumColsHtml = podiumItems.map(item => {
-   const topHtml = (!isTeam && item.ppIdx !== undefined)
-     ? `<div class="pd-pp">${blankAvatarSvg(item.ppIdx)}</div>`
-     : medalSvg(item.rank);
-   return `
-   <div class="pd-col r${item.rank} ${item.extraCls}">
-     <div class="pd-medal-wrap">${topHtml}</div>
-     <div class="pd-body">
-       ${badgeSvg(item.rank)}
-       <div class="pd-name">${item.label}</div>
-       <div class="pd-cards">${item.cardsTxt}</div>
-     </div>
-   </div>`;
- }).join('');
+      let topHtml;
+      if (isTeam && Array.isArray(item.ppIdxs) && item.ppIdxs.length) {
+        topHtml = `<div class="pd-pp-pair">${item.ppIdxs.map(i => `<div class="pd-pp">${blankAvatarSvg(i)}</div>`).join('')}</div>`;
+      } else if (!isTeam && item.ppIdx !== undefined) {
+        topHtml = `<div class="pd-pp">${blankAvatarSvg(item.ppIdx)}</div>`;
+      } else {
+        topHtml = medalSvg(item.rank);
+      }
+      return `
+      <div class="pd-col r${item.rank} ${item.extraCls}">
+        <div class="pd-medal-wrap">${topHtml}</div>
+        <div class="pd-body">
+          ${badgeSvg(item.rank)}
+          <div class="pd-name">${item.label}</div>
+          <div class="pd-cards">${item.cardsTxt}</div>
+        </div>
+      </div>`;
+    }).join('');
 
     rankModalHtml = `
     <div class="rank-overlay">

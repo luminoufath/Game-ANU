@@ -521,3 +521,36 @@
 .pd-col.r3 .pd-pp {
   border-color: #f59e0b;
 }
+
+/* === DUA PP ANGGOTA DI PODIUM TEAM === */
+.pd-pp-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pd-col.r1 .pd-pp-pair {
+  animation: medalBob 2.2s ease-in-out infinite;
+}
+
+.pd-pp-pair .pd-pp {
+  width: 42px;
+  height: 42px;
+  border-width: 2.5px;
+  position: relative;
+}
+
+.pd-pp-pair .pd-pp:first-child {
+  z-index: 2;
+}
+
+.pd-pp-pair .pd-pp + .pd-pp {
+  margin-left: -12px;
+  z-index: 1;
+}
+
+.pd-col.r1 .pd-pp-pair .pd-pp {
+  width: 46px;
+  height: 46px;
+  animation: none;
+}
