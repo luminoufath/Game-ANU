@@ -520,6 +520,7 @@ function render() {
   if (s.win === null) {
     if (!prevInGame || prevWinState || !prevHandIds) {
       prevHandIds = new Set(s.hand.map(c => c.id));
+      startFanAt = Date.now();
     } else {
       justDrawn = s.hand.filter(c => !prevHandIds.has(c.id));
       prevHandIds = new Set(s.hand.map(c => c.id));
@@ -540,12 +541,19 @@ function render() {
   const stepW = hLen > 1 ? Math.min(cardW - (isCompact ? 16 : 15), Math.max(16, (availW - cardW) / (hLen - 1))) : cardW;
   const ml = Math.round(stepW - cardW);
 
+  const fanElapsed = startFanAt ? Date.now() - startFanAt : 9999;
+  const isFanning = fanElapsed < 600 && s.win === null;
+
   const handHtml = s.hand.map((c, idx) => {
     const ang = hLen > 1 ? (idx - (hLen - 1) / 2) * Math.min(4.6, 32 / hLen) : 0;
     const norm = hLen > 1 ? (idx - (hLen - 1) / 2) / ((hLen - 1) / 2) : 0;
     const archY = norm * norm * (isCompact ? 9 : 13);
     const lift = c.ok && s.win === null ? -11 : 0;
-    return `<button class="hand-card${drawHideIds.has(c.id) ? ' draw-hidden' : ''}" data-cid="${c.id}" style="margin-left:${ml}px;transform:translateY(${lift + archY}px) rotate(${ang}deg)" ${c.ok && s.win === null ? '' : 'disabled'} onclick="play(${c.id},'${c.c}')">${cardSvg(c)}</button>`;
+    const fanStyle = isFanning
+      ? `;--fan-x:${Math.round(-idx * stepW)}px;--fan-y:${Math.round(-(lift + archY))}px;--fan-rot:${(-ang).toFixed(2)}deg;--fan-delay:${-fanElapsed}ms`
+      : '';
+    const fanCls = isFanning ? ' fan-in' : '';
+    return `<button class="hand-card${drawHideIds.has(c.id) ? ' draw-hidden' : ''}${fanCls}" data-cid="${c.id}" style="margin-left:${ml}px;transform:translateY(${lift + archY}px) rotate(${ang}deg)${fanStyle}" ${c.ok && s.win === null ? '' : 'disabled'} onclick="play(${c.id},'${c.c}')">${cardSvg(c)}</button>`;
   }).join('');
 
   const pieStyle = wild !== null && mine ? 'display:flex' : 'display:none';
@@ -767,6 +775,7 @@ function render() {
     pendingPlay = null;
     prevHandIds = null;
     prevInGame = false;
+    startFanAt = 0;
     prevWinState = false;
   } else {
     if (justPlayed) {
@@ -846,6 +855,7 @@ function copyLink(b) {
 /* === ANIMASI AMBIL / DAPAT KARTU (CEPAT & OTOMATIS) === */
 let prevHandIds = null, prevInGame = false, prevWinState = false;
 let drawHideIds = new Set(), drawTimers = [];
+let startFanAt = 0;
 
 function clearDrawAnim() {
   drawTimers.forEach(t => clearTimeout(t));

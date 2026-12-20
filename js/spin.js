@@ -16,6 +16,7 @@ let spinTimer = null, spinAnimTimer = null, spinBusy = false, spinPrompted = fal
 
 function removeSpinOverlay() {
   clearTimeout(spinAnimTimer);
+  if (typeof stopRouletteTicks === 'function') stopRouletteTicks();
   spinBusy = false;
   const el = document.getElementById('spin-overlay');
   if (el) el.remove();
@@ -98,14 +99,17 @@ function startSpinAnim(idx) {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       wheel.style.transform = `rotate(${target.toFixed(2)}deg)`;
+      if (typeof startRouletteTicks === 'function') startRouletteTicks(4050);
     });
   });
 
   spinAnimTimer = setTimeout(() => {
     const item = SPIN_ITEMS[idx];
     spinBusy = false;
+    if (typeof stopRouletteTicks === 'function') stopRouletteTicks();
     if (item.key === 'peek') {
-      beep(660, 880, 1100);
+      if (typeof playRouletteWin === 'function') playRouletteWin();
+      else beep(660, 880, 1100);
       showPeekPicker();
     } else if (item.key === 'foto') {
       send({ t: 'spinDone' });
@@ -113,7 +117,8 @@ function startSpinAnim(idx) {
       showFotoTroll();
     } else {
       send({ t: 'spinDone' });
-      beep(523, 659, 784);
+      if (typeof playRouletteWin === 'function') playRouletteWin();
+      else beep(523, 659, 784);
       info.innerHTML = `Kamu dapat: <b>${esc(item.label)}</b>!`;
       actions.innerHTML = '<button class="btn" onclick="removeSpinOverlay()">Ambil &amp; Tutup</button>';
     }

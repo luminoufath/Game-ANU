@@ -327,18 +327,77 @@ function beep(...f) {
   });
 }
 
+let lastTopId = null;
+let lastHandIds = null;
+
 function sound(s) {
   if (!s.started) {
     last = '';
+    lastTopId = null;
+    lastHandIds = null;
+    if (typeof setBgmMode === 'function') setBgmMode(false);
     return;
   }
-  const k = [s.msg, s.turn, s.win, s.top.id].join('|');
+  if (typeof setBgmMode === 'function') setBgmMode(s.win === null);
+  const hasHand = Array.isArray(s.hand);
+
+  const k = [s.msg, s.turn, s.win, s.top.id, hasHand ? s.hand.length : ''].join('|');
   if (k === last) return;
+
+  const isStart = (last === '');
+  const cardPlayed = (lastTopId !== null && s.top.id !== lastTopId);
+  const gotByHand = hasHand && lastHandIds !== null
+    ? s.hand.some(c => !lastHandIds.has(c.id))
+    : false;
+  const msg = s.msg || '';
+  const hasSfx = (typeof playCardSfx === 'function');
+
   last = k;
-  if (s.win !== null) beep(523, 659, 784, 1047);
-  else if (s.msg.includes('ANU')) beep(880, 660, 880);
-  else if (s.turn === s.you) beep(660, 990);
-  else beep(330);
+  lastTopId = s.top.id;
+  if (hasHand) lastHandIds = new Set(s.hand.map(c => c.id));
+
+  // 1. Game baru mulai: 1 suara kocok kartu
+  if (isStart) {
+    if (hasSfx) playCardSfx('fan', 0.65);
+    return;
+  }
+
+  // 2. Ada yang menang
+  if (s.win !== null) {
+    beep(523, 659, 784, 1047);
+    return;
+  }
+
+  const gotCard = hasHand
+    ? gotByHand
+    : /ambil|tarik|narik|dapat|dapet|draw|\+\d/i.test(msg);
+
+  // 3. Tombol ANU dipencet (kalau kena penalti kartu, ikut bunyi flip)
+  if (msg.includes('ANU')) {
+    beep(880, 660, 880);
+    if (gotCard && hasSfx) setTimeout(() => playCardSfx('flip', 0.75), 180);
+    return;
+  }
+
+  // 4. Buang kartu ke meja (kalau barengan kena +2/+4, susul bunyi flip)
+  if (cardPlayed) {
+    if (hasSfx) {
+      playCardSfx('place', 0.7);
+      if (gotCard) setTimeout(() => playCardSfx('flip', 0.75), 160);
+    }
+    return;
+  }
+
+  // 5. Ambil / dapat kartu
+  if (gotCard) {
+    if (hasSfx) playCardSfx('flip', 0.75);
+    return;
+  }
+
+  // 6. Roulette Bonus terbuka
+  if (msg.includes('Roulette')) {
+    beep(523, 659, 784);
+  }
 }
 
 function showEmote(idx, e) {
@@ -468,7 +527,6 @@ function avatarHtml(p, idx, isTurn, teamTagHtml = '', extraCls = '') {
     <div class="av-pic">${blankAvatarSvg(idx)}</div>
     <div class="av-name" style="background:${a.tag}">${esc(p.name)}</div>
     ${teamTagHtml}
-    <div class="av-badge">${p.n}</div>
   </div>`;
 }
 
