@@ -7,9 +7,9 @@ const getSkillDropMs = () => chaosDropSec * 1000;
 const ICE_FREEZE_MS = 8000;
 const SKILL_KEYS = ['ice', 'zap', 'wind'];
 const SKILL_DEFS = {
-  ice: { name: 'Es', icon: '❄️', desc: 'Bekukan 1 lawan selama 8 detik (auto-skip giliran dia).' },
-  zap: { name: 'Petir', icon: '⚡', desc: 'Setrum & tukar 1 kartumu dengan 1 kartu terbuka milik lawan.' },
-  wind: { name: 'Tornado', icon: '🌪️', desc: 'Pasif: otomatis memblokir 1 serangan Es atau Petir lawan.' }
+  ice: { name: 'Freeze', icon: '❄️', desc: 'Bekukan 1 lawan selama 8 detik (auto-skip giliran dia).' },
+  zap: { name: 'Shock', icon: '⚡', desc: 'Setrum & tukar 1 kartumu dengan 1 kartu terbuka milik lawan.' },
+  wind: { name: 'Blow', icon: '🌪️', desc: 'Pasif: otomatis memblokir 1 serangan Es atau Petir lawan.' }
 };
 
 let skillDropTimer = null;
