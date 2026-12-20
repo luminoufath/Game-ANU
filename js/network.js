@@ -69,6 +69,8 @@ function fail(msg, toJoin = false) {
   clearTimeout(spinTimer);
   removeSpinOverlay();
   removeAllyOverlay();
+  if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetSkillState === 'function') resetSkillState();
   if (mq) {
     try { mq.end(true); } catch (e) { }
   }
@@ -118,7 +120,7 @@ function hostToggleTeam(i) {
 function create(mode = 'solo') {
   const name = myName();
   if (!name) return;
-  gameMode = mode === 'team' ? 'team' : 'solo';
+  gameMode = (mode === 'team' || mode === 'chaos') ? mode : 'solo';
   code = Math.random().toString(36).slice(2, 7).toUpperCase();
   wait('Membuat room…');
   const base = ROOT + code + '/';
@@ -224,6 +226,9 @@ function join() {
     }
     if (d.t === 'spinGo') { startSpinAnim(d.idx); return; }
     if (d.t === 'peekRes') { showPeekPopup(d.name, d.cards); return; }
+    if (d.t === 'skillFx') { if (typeof playSkillFx === 'function') playSkillFx(d); return; }
+    if (d.t === 'zapPick') { if (typeof openZapPicker === 'function') openZapPicker(d); return; }
+    if (d.t === 'zapInfo') { if (typeof showSkillToast === 'function') showSkillToast(d.msg); return; }
     clearTimeout(connTimer);
     V = d;
     render();

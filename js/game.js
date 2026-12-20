@@ -39,6 +39,8 @@ function start() {
   clearTimeout(spinTimer);
   removeSpinOverlay();
   removeAllyOverlay();
+  if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetSkillState === 'function') resetSkillState();
   P = P.filter(p => !p.off);
   if (gameMode === 'team') {
     if (P.length !== 4 || P.filter(p => p.team === 0).length !== 2) {
@@ -65,15 +67,33 @@ function start() {
   const k = deck.findIndex(c => c.c !== 'w' && c.v.length === 1 && !'⊘⇄'.includes(c.v));
   const first = deck.splice(k, 1)[0];
   wild = null;
-  G = { deck, pile: [first], color: first.c, turn: 0, dir: 1, drawn: null, vuln: null, win: null, msg: gameMode === 'team' ? 'Tim 2 vs 2 dimulai!' : 'Game dimulai', nextId: 200, spinReady: false };
+  G = {
+    deck,
+    pile: [first],
+    color: first.c,
+    turn: 0,
+    dir: 1,
+    drawn: null,
+    vuln: null,
+    win: null,
+    msg: gameMode === 'team' ? 'Tim 2 vs 2 dimulai!' : gameMode === 'chaos' ? 'Mode CHAOS dimulai! (+1 Skill)' : 'Game dimulai',
+    nextId: 200,
+    spinReady: false,
+    nextSkillAt: 0
+  };
+  if (gameMode === 'chaos' && typeof initChaosGame === 'function') {
+    initChaosGame();
+  }
   sync();
-  spinTimer = setTimeout(() => {
-    if (G && G.win === null) {
-      G.spinReady = true;
-      G.msg = '🎰 Roulette Bonus terbuka!';
-      sync();
-    }
-  }, 10000);
+  if (gameMode !== 'chaos') {
+    spinTimer = setTimeout(() => {
+      if (G && G.win === null) {
+        G.spinReady = true;
+        G.msg = '🎰 Roulette Bonus terbuka!';
+        sync();
+      }
+    }, 10000);
+  }
 }
 
 const nextIdx = s => ((G.turn + G.dir * s) % P.length + P.length) % P.length;
@@ -81,6 +101,7 @@ const nextIdx = s => ((G.turn + G.dir * s) % P.length + P.length) % P.length;
 function advance(s) {
   G.turn = nextIdx(s);
   G.drawn = null;
+  if (gameMode === 'chaos' && typeof skipFrozenTurn === 'function') skipFrozenTurn();
 }
 
 function give(i, n) {
@@ -109,6 +130,11 @@ function act(i, m) {
   }
   if (!G || G.win !== null) return;
   const p = P[i];
+  if (m.t === 'skillCast' || m.t === 'skillZapStart' || m.t === 'skillZapExec') {
+    if (typeof handleSkillAct === 'function') handleSkillAct(i, m);
+    return;
+  }
+  if (gameMode === 'chaos' && typeof isPlayerFrozen === 'function' && isPlayerFrozen(i)) return;
   if (m.t === 'anu') {
     if (p.hand.length > 2) return;
     p.said = true;
@@ -124,6 +150,7 @@ function act(i, m) {
     return sync();
   }
   if (m.t === 'spin') {
+    if (gameMode === 'chaos') return;
     if (!G.spinReady || p.spinUsed || p.isBot) return;
     const idx = Math.random() * SPIN_ITEMS.length | 0;
     p.spinUsed = true;
@@ -132,12 +159,14 @@ function act(i, m) {
     return sync();
   }
   if (m.t === 'spinDone') {
+    if (gameMode === 'chaos') return;
     if (!p.spinReward || p.spinReward === 'peek') return;
     const key = p.spinReward;
     p.spinReward = null;
     return applySpinReward(i, key);
   }
   if (m.t === 'peek') {
+    if (gameMode === 'chaos') return;
     if (p.spinReward !== 'peek') return;
     const target = Number(m.target);
     if (!Number.isInteger(target) || target < 0 || target >= P.length || target === i || sameTeam(target, i)) return;
@@ -194,18 +223,19 @@ function scheduleBot() {
   clearTimeout(botTimer);
   clearTimeout(catchTimer);
   if (!isHost || !G || G.win !== null) return;
+  const frozenFn = (typeof isPlayerFrozen === 'function') ? isPlayerFrozen : () => false;
   if (G.vuln !== null) {
-    const catcher = P.findIndex((p, idx) => p.isBot && idx !== G.vuln && !sameTeam(G.vuln, idx));
+    const catcher = P.findIndex((p, idx) => p.isBot && idx !== G.vuln && !sameTeam(G.vuln, idx) && !frozenFn(idx));
     if (catcher !== -1) {
       catchTimer = setTimeout(() => {
-        if (G && G.win === null && G.vuln !== null && G.vuln !== catcher) {
+        if (G && G.win === null && G.vuln !== null && G.vuln !== catcher && !frozenFn(catcher)) {
           act(catcher, { t: 'catch' });
         }
       }, 2000);
     }
   }
   const cur = P[G.turn];
-  if (cur && cur.isBot) {
+  if (cur && cur.isBot && !frozenFn(G.turn)) {
     botTimer = setTimeout(() => runBot(G.turn), G.drawn !== null ? 850 : 1200);
   }
 }
@@ -214,6 +244,13 @@ function runBot(idx) {
   if (!isHost || !G || G.win !== null || G.turn !== idx) return;
   const b = P[idx];
   if (!b || !b.isBot) return;
+  if (gameMode === 'chaos' && typeof isPlayerFrozen === 'function' && isPlayerFrozen(idx)) {
+    skipFrozenTurn();
+    return sync();
+  }
+  if (gameMode === 'chaos' && typeof maybeBotUseSkill === 'function' && maybeBotUseSkill(idx)) {
+    return;
+  }
   const playable = b.hand.filter(c => canPlay(c, b.hand) && (G.drawn === null || c.id === G.drawn));
   if (playable.length) {
     const prio = c => (c.v === '+2' || c.v === '+4' ? 3 : '⊘⇄'.includes(c.v) ? 2 : c.c === 'w' ? 0 : 1);
@@ -258,6 +295,7 @@ function view(i) {
     mode: gameMode,
     code,
     you: i,
+    chaosDropSec: gameMode === 'chaos' ? (typeof chaosDropSec !== 'undefined' ? chaosDropSec : 60) : 0,
     players: P.map((p, idx) => {
       const info = {
         name: p.name,
@@ -287,6 +325,10 @@ function view(i) {
       msg: G.msg,
       spinReady: G.spinReady,
       canSpin: !!(G.spinReady && !P[i].spinUsed && !P[i].isBot),
+      skills: gameMode === 'chaos' && P[i].skills ? { ...P[i].skills } : null,
+      maxSkills: typeof MAX_SKILLS !== 'undefined' ? MAX_SKILLS : 10,
+      skillDropMs: gameMode === 'chaos' && G.nextSkillAt ? Math.max(0, G.nextSkillAt - Date.now()) : 0,
+      frozenList: gameMode === 'chaos' ? P.map(p => (p.frozenUntil && p.frozenUntil > Date.now()) ? p.frozenUntil - Date.now() : 0) : null,
       ranks: G.win !== null ? buildRanks() : null,
       hand: P[i].hand.map(c => ({
         ...c,

@@ -554,3 +554,719 @@
   height: 46px;
   animation: none;
 }
+
+/* === MODE CHAOS: BADGE LOBBY, SKILL BAR, MODAL & ANIMASI === */
+.chaos-lobby-badge {
+  display: inline-block;
+  margin: 0 auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, .35);
+  border: 1.5px solid #c084fc;
+  color: #f3e8ff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.chaos-skill-bar {
+  position: fixed;
+  left: 112px;
+  bottom: 22px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.chaos-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.chaos-skill-btn {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .55);
+  color: #fffffe;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .5), 0 6px 14px rgba(0, 0, 0, .45);
+  transition: transform .12s, filter .12s;
+}
+
+.sk-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chaos-skill-btn.ice { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+.chaos-skill-btn.zap { background: linear-gradient(180deg, #facc15, #d97706); color: #221000; }
+.chaos-skill-btn.wind { background: linear-gradient(180deg, #2dd4bf, #0f766e); }
+
+.chaos-skill-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.chaos-skill-btn:active:not(:disabled) { transform: translateY(1px); }
+.chaos-skill-btn:disabled { opacity: .42; filter: grayscale(.5); cursor: not-allowed; }
+
+.sk-cnt {
+  background: rgba(0, 0, 0, .45);
+  color: #fffffe;
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.sk-auto {
+  font-size: 9px;
+  letter-spacing: .5px;
+  opacity: .92;
+}
+
+@media (max-height: 460px) {
+  .chaos-btns { gap: 4px; }
+  .chaos-skill-btn { padding: 4px 6px; font-size: 11px; gap: 5px; }
+  .sk-lbl,
+  .sk-auto { display: none; }
+}
+
+.skill-toast {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 980;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .92);
+  border: 2px solid #5eead4;
+  color: #ecfeff;
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+}
+.skill-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.skill-picker-box { max-width: 350px; }
+.skill-target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+
+.skill-target-btn {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .1);
+  color: #fffffe;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s, background .12s;
+}
+.skill-target-btn.ice:hover { border-color: #38bdf8; background: rgba(56, 189, 248, .22); transform: translateY(-1px); }
+.skill-target-btn.zap:hover { border-color: #facc15; background: rgba(250, 204, 21, .22); transform: translateY(-1px); }
+
+.st-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #fffffe;
+  flex: none;
+}
+.st-name { flex: 1; text-align: left; font-size: 13.5px; font-weight: 700; }
+.st-cards { font-size: 11.5px; color: #fde68a; }
+
+.zap-box { max-width: min(94vw, 500px); }
+.zap-section-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffe033;
+  text-align: left;
+  margin: 8px 0 4px;
+}
+.zap-section-lbl.foe { color: #7dd3fc; }
+.zap-grid { max-height: 22dvh; overflow-y: auto; padding: 4px; }
+.zap-card-btn {
+  padding: 0;
+  background: none;
+  border: 2.5px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.zap-card-btn:hover { transform: translateY(-3px); }
+.zap-card-btn.selected {
+  border-color: #ffe033;
+  transform: translateY(-5px) scale(1.06);
+  box-shadow: 0 0 14px rgba(255, 224, 51, .85);
+}
+.zap-card-btn.selected-foe {
+  border-color: #38bdf8;
+  transform: translateY(-5px) scale(1.06);
+  box-shadow: 0 0 14px rgba(56, 189, 248, .9);
+}
+.zap-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+
+/* OVERLAY BEKU (AVATAR + KARTU LAWAN + TANGAN SENDIRI) */
+.avatar-card.is-frozen {
+  box-shadow: 0 0 18px rgba(56, 189, 248, .95), 0 0 6px #e0f2fe !important;
+  filter: saturate(.75) hue-rotate(-8deg);
+}
+.ice-overlay {
+  position: absolute;
+  inset: -4px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(186, 230, 253, .42), rgba(14, 165, 233, .48));
+  border: 2.5px solid #e0f2fe;
+  box-shadow: inset 0 0 14px rgba(224, 242, 254, .9);
+  pointer-events: none;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ice-crystal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ice-timer {
+  position: relative;
+  z-index: 2;
+  background: rgba(8, 47, 73, .88);
+  border: 1.5px solid #bae6fd;
+  color: #f0f9ff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+
+.opp-fan-box.is-frozen-fan {
+  position: relative;
+  filter: saturate(.55) brightness(1.12) drop-shadow(0 0 8px rgba(56, 189, 248, .9));
+}
+.fan-ice-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(8, 47, 73, .86);
+  border: 1.5px solid #bae6fd;
+  color: #e0f2fe;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.hand-zone.is-frozen-hand { position: relative; }
+.hand-zone.is-frozen-hand .my-hand {
+  pointer-events: none;
+  filter: saturate(.4) brightness(1.08) drop-shadow(0 0 10px rgba(56, 189, 248, .75));
+}
+.hand-ice-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 47, 73, .92);
+  border: 2px solid #bae6fd;
+  color: #f0f9ff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .65), 0 0 18px rgba(56, 189, 248, .75);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bottom-dock.me-frozen .anu-circle-btn {
+  opacity: .55;
+  filter: grayscale(.5);
+  pointer-events: none;
+}
+
+/* FX LAYER (BOLA ES, SAMBARAN PETIR, TORNADO) */
+.skill-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 940;
+  overflow: hidden;
+}
+
+.fx-ice-orb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 14px #38bdf8) drop-shadow(0 0 6px #ffffff);
+  will-change: transform;
+}
+
+.fx-ice-burst {
+  position: fixed;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px solid #bae6fd;
+  box-shadow: 0 0 28px #38bdf8, inset 0 0 18px #e0f2fe;
+  transform: translate(-50%, -50%) scale(.3);
+  animation: fxIceBurst .52s ease-out forwards;
+}
+
+@keyframes fxIceBurst {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+}
+
+.fx-zap-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px #facc15) drop-shadow(0 0 5px #38bdf8);
+  animation: fxBoltFlash .38s ease-out forwards;
+}
+
+@keyframes fxBoltFlash {
+  0% { opacity: 1; }
+  25% { opacity: .25; }
+  45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.fx-zap-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 60px;
+  filter: drop-shadow(0 0 10px #facc15);
+  will-change: transform, opacity;
+}
+.fx-zap-card svg { width: 100%; height: 100%; display: block; }
+
+.avatar-card.skill-shocked {
+  animation: fxShock .12s linear 5;
+  box-shadow: 0 0 26px #facc15, 0 0 12px #ffffff !important;
+}
+
+@keyframes fxShock {
+  0% { transform: translate(-3px, -2px); filter: brightness(1.45); }
+  50% { transform: translate(3px, 2px); filter: brightness(1.85); }
+  100% { transform: translate(0, 0); filter: brightness(1); }
+}
+
+.fx-tornado-wrap {
+  position: fixed;
+  width: 118px;
+  height: 118px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 16px rgba(45, 212, 191, .95));
+  animation: fxTornadoPop .95s ease-out forwards;
+}
+.fx-tornado-svg {
+  width: 100%;
+  height: 100%;
+  animation: fxSpinFast .45s linear infinite;
+}
+
+@keyframes fxSpinFast { to { transform: rotate(360deg); } }
+@keyframes fxTornadoPop {
+  0% { transform: translate(-50%, -50%) scale(.35); opacity: 0; }
+  18% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+
+.fx-skill-pop {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 2px solid #fffffe;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .6);
+  animation: fxPopFloat 1.05s cubic-bezier(.18, .9, .3, 1.05) forwards;
+}
+.fx-skill-pop.ice { background: #0284c7; color: #f0f9ff; }
+.fx-skill-pop.zap { background: #eab308; color: #1c1000; }
+.fx-skill-pop.blocked { background: #0d9488; color: #f0fdfa; }
+
+@keyframes fxPopFloat {
+  0% { transform: translate(-50%, -30%) scale(.65); opacity: 0; }
+  18% { transform: translate(-50%, -60%) scale(1.1); opacity: 1; }
+  78% { transform: translate(-50%, -88%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -115%) scale(.95); opacity: 0; }
+}
+
+/* === PENGATURAN JEDA SKILL DI LOBBY CHAOS === */
+.chaos-drop-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px auto 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(88, 28, 135, .28);
+  border: 1.5px solid rgba(192, 132, 252, .55);
+  max-width: 290px;
+}
+
+.chaos-drop-setting.is-guest {
+  justify-content: center;
+}
+
+.cds-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f3e8ff;
+  white-space: nowrap;
+}
+
+.cds-label b {
+  color: #ffe033;
+}
+
+.cds-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cds-btn {
+  font: inherit;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, .55);
+  background: linear-gradient(180deg, #a855f7, #7e22ce);
+  color: #fffffe;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #3b0764;
+}
+
+.cds-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cds-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.cds-val {
+  min-width: 62px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffe033;
+  white-space: nowrap;
+}
+
+/* === MODE BIDIK LANGSUNG DI PP LAWAN === */
+.chaos-skill-btn.is-aiming {
+  outline: 2.5px solid #ffffff;
+  outline-offset: 1px;
+  transform: scale(1.06);
+  filter: brightness(1.18);
+  box-shadow: 0 0 18px rgba(255, 255, 255, .85), 0 4px 12px rgba(0, 0, 0, .55);
+}
+
+.avatar-card.aim-target {
+  z-index: 35 !important;
+  cursor: pointer !important;
+  transition: transform .14s ease, filter .14s ease;
+}
+
+.avatar-card.aim-target:hover {
+  transform: scale(1.07);
+  filter: brightness(1.1);
+}
+
+.avatar-card.aim-target:active {
+  transform: scale(.96);
+}
+
+.avatar-card.aim-target.aim-ice {
+  animation: aimPulseIce .95s ease-in-out infinite;
+}
+
+.avatar-card.aim-target.aim-zap {
+  animation: aimPulseZap .95s ease-in-out infinite;
+}
+
+@keyframes aimPulseIce {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #e0f2fe, 0 0 16px 4px rgba(56, 189, 248, .92);
+  }
+  50% {
+    box-shadow: 0 0 0 5px #38bdf8, 0 0 28px 9px rgba(14, 165, 233, 1);
+  }
+}
+
+@keyframes aimPulseZap {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #fef9c3, 0 0 16px 4px rgba(250, 204, 21, .92);
+  }
+  50% {
+    box-shadow: 0 0 0 5px #facc15, 0 0 28px 9px rgba(234, 179, 8, 1);
+  }
+}
+
+.aim-target-badge {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  border: 2px solid #ffffff;
+  pointer-events: none;
+  z-index: 40;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .55);
+  animation: aimBadgeBob .8s ease-in-out infinite;
+}
+
+.aim-target-badge.ice { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+.aim-target-badge.zap { background: linear-gradient(180deg, #fde047, #d97706); }
+
+@keyframes aimBadgeBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.1); }
+}
+
+.skill-aim-pill {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .92);
+  border: 2px solid #38bdf8;
+  color: #f0f9ff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(4px);
+}
+
+.skill-aim-pill.zap {
+  border-color: #facc15;
+  color: #fef9c3;
+}
+
+.aim-cancel-btn {
+  font: inherit;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  background: linear-gradient(180deg, #ff6b6b, #dc2626);
+  color: #fffffe;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.aim-cancel-btn:active {
+  transform: scale(.95);
+}
+
+@media (max-height: 460px) {
+  .skill-aim-pill {
+    top: 6px;
+    padding: 3px 5px 3px 10px;
+    font-size: 11px;
+    gap: 6px;
+  }
+  .aim-cancel-btn {
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+  .aim-target-badge {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    top: -9px;
+    right: -9px;
+  }
+}
+
+/* === TAMPILAN SPLIT 2 KOTAK TUKAR KARTU (PETIR) === */
+.zap-split-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(94vw, 620px);
+  max-height: 94dvh;
+}
+
+.zap-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 14px 10px !important;
+  text-align: center;
+}
+
+.zap-panel-lbl {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffe033;
+  margin-bottom: 4px;
+  letter-spacing: .3px;
+}
+
+.zap-panel-lbl.foe {
+  color: #7dd3fc;
+}
+
+.zap-card-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 8px 8px;
+  scrollbar-width: thin;
+}
+
+.zap-card-row .zap-card-btn {
+  flex: 0 0 auto;
+  width: clamp(50px, 9vw, 68px);
+  height: auto;
+  aspect-ratio: 72 / 106;
+  padding: 0;
+  background: none;
+  border: 2.5px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+
+.zap-card-row .zap-card-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.zap-mid-btn {
+  position: relative;
+  z-index: 3;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 7px 28px;
+  border-radius: 999px;
+  border: 2.5px solid #ffe033;
+  background: linear-gradient(180deg, #ffe45e, #f59e0b);
+  color: #261200;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #9a5400, 0 0 22px rgba(255, 224, 51, .6);
+  transition: transform .12s, filter .12s, opacity .15s;
+}
+
+.zap-mid-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.08);
+}
+
+.zap-mid-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #9a5400;
+}
+
+.zap-mid-btn:disabled {
+  background: rgba(26, 9, 11, .9);
+  color: #ffe033;
+  border-color: rgba(255, 224, 51, .55);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+  cursor: default;
+  opacity: .88;
+}
+
+.zap-rand-btn {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, .45);
+  background: rgba(21, 137, 240, .85);
+  color: #fffffe;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+
+.zap-rand-btn:hover {
+  filter: brightness(1.1);
+}
+
+@media (max-height: 460px) {
+  .zap-split-wrap { gap: 6px; }
+  .zap-panel { padding: 8px 10px 6px !important; }
+  .zap-panel-lbl { font-size: 12px; margin-bottom: 2px; }
+  .zap-card-row { gap: 6px; padding: 8px 6px 6px; }
+  .zap-card-row .zap-card-btn { width: 44px; }
+  .zap-mid-btn { font-size: 13px; padding: 5px 22px; }
+  .zap-rand-btn { font-size: 10.5px; padding: 3px 11px; }
+}

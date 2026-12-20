@@ -135,6 +135,7 @@ function getRouletteCtx() {
 
 // Bunyi klik 1 sekat roda
 function playRouletteTick(pitch = 1, vol = 0.22) {
+  if (typeof muted !== 'undefined' && muted) return;
   const ctx = getRouletteCtx();
   if (!ctx) return;
 
@@ -159,6 +160,7 @@ function playRouletteTick(pitch = 1, vol = 0.22) {
 
 // Bunyi "tek... tek... tek..." makin melambat sampai roda berhenti
 function startRouletteTicks(durationMs = 3000) {
+  if (typeof muted !== 'undefined' && muted) return;
   stopRouletteTicks();
   const startTime = performance.now();
   let step = 0;
@@ -192,6 +194,7 @@ function stopRouletteTicks() {
 
 // Bunyi chime singkat pas roda berhenti dapet hadiah
 function playRouletteWin(vol = 0.2) {
+  if (typeof muted !== 'undefined' && muted) return;
   stopRouletteTicks();
   const ctx = getRouletteCtx();
   if (!ctx) return;
@@ -217,4 +220,113 @@ function playRouletteWin(vol = 0.2) {
     osc.start(t);
     osc.stop(t + 0.3);
   });
+}
+
+/* === SKILL SFX (WEB AUDIO API: ES, PETIR, TORNADO) === */
+function _skillNoiseBuffer(ctx, sec = 0.6) {
+  const len = Math.floor(ctx.sampleRate * sec);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function playSkillIce(vol = 0.28) {
+  if (typeof muted !== 'undefined' && muted) return;
+  const ctx = getRouletteCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Desis dingin
+  const n = ctx.createBufferSource();
+  n.buffer = _skillNoiseBuffer(ctx, 0.45);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2800, now);
+  bp.frequency.exponentialRampToValueAtTime(900, now + 0.4);
+  bp.Q.value = 3;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.001, now);
+  ng.gain.linearRampToValueAtTime(vol * 0.65, now + 0.04);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+  n.connect(bp).connect(ng).connect(ctx.destination);
+  n.start(now);
+  n.stop(now + 0.45);
+
+  // Denting kristal es
+  [1760, 2349, 2793, 3135].forEach((hz, idx) => {
+    const t = now + 0.03 + idx * 0.055;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(hz, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol * 0.5, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.26);
+  });
+}
+
+function playSkillZap(vol = 0.28) {
+  if (typeof muted !== 'undefined' && muted) return;
+  const ctx = getRouletteCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 2 ledakan listrik tajam
+  [0, 0.11].forEach(offset => {
+    const t = now + offset;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(860 - offset * 1200, t);
+    o.frequency.exponentialRampToValueAtTime(110, t + 0.14);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol * 0.55, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.16);
+  });
+
+  // Crackle noise
+  const n = ctx.createBufferSource();
+  n.buffer = _skillNoiseBuffer(ctx, 0.28);
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 1800;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.001, now);
+  ng.gain.linearRampToValueAtTime(vol * 0.75, now + 0.01);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+  n.connect(hp).connect(ng).connect(ctx.destination);
+  n.start(now);
+  n.stop(now + 0.28);
+}
+
+function playSkillWind(vol = 0.3) {
+  if (typeof muted !== 'undefined' && muted) return;
+  const ctx = getRouletteCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const n = ctx.createBufferSource();
+  n.buffer = _skillNoiseBuffer(ctx, 0.75);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(320, now);
+  bp.frequency.exponentialRampToValueAtTime(1450, now + 0.28);
+  bp.frequency.exponentialRampToValueAtTime(260, now + 0.72);
+  bp.Q.value = 2.4;
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(vol, now + 0.18);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.74);
+
+  n.connect(bp).connect(g).connect(ctx.destination);
+  n.start(now);
+  n.stop(now + 0.75);
 }

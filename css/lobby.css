@@ -1189,3 +1189,249 @@ button.solo-slot.filled:active {
   pointer-events: none;
   user-select: none;
 }
+
+/* === 4 KARTU MODE (4 SEJAJAR + RESPONSIF HP) & CHAOS === */
+.hub-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.hub-card {
+  width: 100%;
+  height: 278px;
+}
+
+.hub-card.chaos {
+  border-color: #c084fc;
+  background: linear-gradient(180deg, #f3e8ff, #9333ea);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .68), 0 0 26px rgba(168, 85, 247, .48);
+}
+
+.hub-card.chaos:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .75), 0 0 38px rgba(192, 132, 252, .8);
+}
+
+.hub-card.chaos .hub-card-inner {
+  background: #140824;
+}
+
+.hub-card.chaos .hub-card-oval {
+  background: radial-gradient(circle at 35% 30%, #22d3ee 0%, #7c3aed 58%, #3b0764 100%);
+}
+
+.hub-card.chaos .hub-card-title {
+  color: #f0abfc;
+  -webkit-text-stroke: 4.5px #1e0633;
+  text-shadow: 0 4px 0 #4c1d95, 0 8px 16px rgba(0, 0, 0, .75);
+}
+
+.hub-card.chaos .hub-card-pill {
+  background: rgba(24, 9, 44, .84);
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+
+@media (max-width: 820px) and (min-height: 541px) {
+  .hub-cards {
+    gap: 12px;
+  }
+  .hub-card {
+    height: 240px;
+  }
+  .hub-card-art {
+    transform: scale(.86);
+    margin-bottom: -2px;
+  }
+  .hub-card-title,
+  .hub-card.join .hub-card-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-height: 540px) {
+  .hub-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: min(96vw, 760px);
+    gap: 10px;
+  }
+  .hub-card {
+    height: min(58dvh, 210px);
+  }
+  .hub-card-art {
+    transform: scale(.76);
+    margin-bottom: -8px;
+  }
+  .hub-card-title,
+  .hub-card.join .hub-card-title {
+    font-size: 20px;
+    margin: 0 0 5px;
+  }
+  .hub-card-pill {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .hub-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 390px;
+  }
+  .hub-card {
+    height: min(33dvh, 226px);
+  }
+}
+
+/* === TOMBOL TANDA TANYA & POP-UP INFO MODE === */
+.hub-head-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 16px;
+}
+
+.hub-head-row > :first-child {
+  margin: 0 !important;
+}
+
+.hub-help-btn {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .45);
+  background: rgba(24, 6, 8, .78);
+  color: #ffe033;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
+  transition: transform .12s, background .12s, border-color .12s;
+}
+
+.hub-help-btn:hover {
+  transform: translateY(-50%) scale(1.08);
+  background: rgba(56, 16, 18, .92);
+  border-color: #ffe033;
+}
+
+.hub-help-btn:active {
+  transform: translateY(-50%) scale(.94);
+}
+
+.mode-info-box {
+  width: min(92vw, 430px) !important;
+  max-height: 88dvh;
+  overflow-y: auto;
+  text-align: left;
+  padding: 18px 18px 16px !important;
+}
+
+.mode-info-box .spin-title {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.mode-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-info-item {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-left: 4px solid #ffe033;
+}
+
+.mode-info-item.solo { border-left-color: #facc15; }
+.mode-info-item.team { border-left-color: #38bdf8; }
+.mode-info-item.chaos { border-left-color: #c084fc; }
+.mode-info-item.join { border-left-color: #4ade80; }
+
+.mi-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fffffe;
+  margin-bottom: 2px;
+}
+
+.mi-name span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  color: #f8fafc;
+}
+
+.mode-info-item p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, .86);
+}
+
+.mode-info-item p b {
+  color: #ffe033;
+}
+
+@media (max-height: 540px) {
+  .hub-head-row { margin-bottom: 10px; }
+  .hub-help-btn { width: 24px; height: 24px; font-size: 12px; left: calc(100% + 6px); }
+  .mode-info-box { padding: 12px 14px !important; }
+  .mode-info-list { gap: 6px; }
+  .mode-info-item { padding: 6px 9px; }
+  .mode-info-item p { font-size: 11px; }
+}
+
+.mode-info-item,
+.mode-info-item p {
+  text-align: left !important;
+}
+
+.mi-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(192, 132, 252, .35);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, .9);
+}
+
+.mi-skills b {
+  color: #ffe033;
+}
+
+@media (max-height: 540px) {
+  .mi-skills {
+    font-size: 10.5px;
+    gap: 2px;
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+}

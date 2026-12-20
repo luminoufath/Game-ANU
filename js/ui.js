@@ -121,6 +121,12 @@ function openMode(msg = '') {
     { c: 't', v: '7' }
   ].map((card, i) => `<div class="hc-mini hc-m${i + 1}">${cardSvg(card)}</div>`).join('');
 
+  const chaosFan = [
+    { c: 't', v: '⊘' },
+    { c: 'w', v: '+4' },
+    { c: 'm', v: '⇄' }
+  ].map((card, i) => `<div class="hc-mini hc-m${i + 1}">${cardSvg(card)}</div>`).join('');
+
   $('#app').innerHTML = `
   <div class="hub-screen">
     <header class="hub-topbar">
@@ -136,7 +142,10 @@ function openMode(msg = '') {
 
     <main class="hub-center">
       ${msg ? `<p class="hub-error">${esc(msg)}</p>` : ''}
+      <div class="hub-head-row">
       <div class="hub-heading">Pilih Mode Permainan</div>
+      <button type="button" class="hub-help-btn" onclick="openModeInfo()" aria-label="Info mode permainan" title="Info Mode">?</button>
+     </div>
       <div class="hub-cards">
         <button class="hub-card solo" type="button" onclick="create('solo')">
           <div class="hub-card-inner">
@@ -155,6 +164,15 @@ function openMode(msg = '') {
             <div class="hub-card-pill">2 vs 2</div>
           </div>
         </button>
+
+        <button class="hub-card chaos" type="button" onclick="create('chaos')">
+       <div class="hub-card-inner">
+         <div class="hub-card-oval"></div>
+         <div class="hub-card-art">${chaosFan}</div>
+         <div class="hub-card-title">CHAOS</div>
+         <div class="hub-card-pill">1–5 • Skill</div>
+       </div>
+     </button>
 
         <button class="hub-card join" type="button" onclick="openJoin()">
           <div class="hub-card-inner">
@@ -249,6 +267,8 @@ function backToMenu() {
   removeSpinOverlay();
   removeAllyOverlay();
   removeProfileModal();
+  if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetSkillState === 'function') resetSkillState();
   clearDrawAnim();
   clearPlayAnim();
   prevTopId = null;
@@ -307,6 +327,7 @@ function render() {
   if (!s.started) {
     removeAllyOverlay();
     const isTeam = s.mode === 'team';
+    const isChaos = s.mode === 'chaos';
     const maxP = isTeam ? 4 : 5;
     const botCount = s.players.filter(p => p.isBot).length;
     const canStart = isTeam
@@ -314,70 +335,70 @@ function render() {
       : s.players.length >= 2;
 
     let lobbyListHtml = '';
- const plusSvg = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+    const plusSvg = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
    <line x1="12" y1="5" x2="12" y2="19"></line>
    <line x1="5" y1="12" x2="19" y2="12"></line>
  </svg>`;
- const emptySlotHtml = `<div class="solo-slot empty" aria-label="Slot kosong"><span class="solo-slot-plus" aria-hidden="true">${plusSvg}</span></div>`;
- const filledSlotHtml = (p, idx, opts = {}) => {
-   const isMe = idx === s.you;
-   const suffix = isMe ? (opts.meTxt || ' (you)') : '';
-   const nameTxt = `${p.isBot ? '🤖 ' : ''}${esc(p.name)}${suffix}${p.off ? ' (putus)' : ''}`;
-   const cls = `solo-slot filled${isMe ? ' is-me' : ''}${p.off ? ' is-off' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
-   const inner = `
+    const emptySlotHtml = `<div class="solo-slot empty" aria-label="Slot kosong"><span class="solo-slot-plus" aria-hidden="true">${plusSvg}</span></div>`;
+    const filledSlotHtml = (p, idx, opts = {}) => {
+      const isMe = idx === s.you;
+      const suffix = isMe ? (opts.meTxt || ' (you)') : '';
+      const nameTxt = `${p.isBot ? '🤖 ' : ''}${esc(p.name)}${suffix}${p.off ? ' (putus)' : ''}`;
+      const cls = `solo-slot filled${isMe ? ' is-me' : ''}${p.off ? ' is-off' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
+      const inner = `
      ${opts.swapBadge ? '<span class="slot-swap" aria-hidden="true">⇄</span>' : ''}
      <span class="solo-slot-av">${blankAvatarSvg(idx)}</span>
      <span class="solo-slot-name">${nameTxt}</span>`;
-   if (opts.onclick) {
-     return `<button type="button" class="${cls}" onclick="${opts.onclick}" title="${opts.title || ''}">${inner}</button>`;
-   }
-   return `<div class="${cls}">${inner}</div>`;
- };
+      if (opts.onclick) {
+        return `<button type="button" class="${cls}" onclick="${opts.onclick}" title="${opts.title || ''}">${inner}</button>`;
+      }
+      return `<div class="${cls}">${inner}</div>`;
+    };
 
- if (isTeam) {
-   const colsHtml = [0, 1].map(tid => {
-     const tm = TEAMS[tid];
-     const members = s.players.map((p, i) => ({ ...p, i })).filter(p => p.team === tid);
-     const slots = Array.from({ length: 2 }, (_, slotIdx) => {
-       const p = members[slotIdx];
-       if (!p) return emptySlotHtml;
-       return filledSlotHtml(p, p.i, {
-         meTxt: ' (kamu)',
-         extraCls: 'team-slot',
-         swapBadge: isHost,
-         onclick: isHost ? `hostToggleTeam(${p.i})` : '',
-         title: isHost ? 'Ketuk untuk pindah/tukar tim' : ''
-       });
-     }).join('');
-     return `
+    if (isTeam) {
+      const colsHtml = [0, 1].map(tid => {
+        const tm = TEAMS[tid];
+        const members = s.players.map((p, i) => ({ ...p, i })).filter(p => p.team === tid);
+        const slots = Array.from({ length: 2 }, (_, slotIdx) => {
+          const p = members[slotIdx];
+          if (!p) return emptySlotHtml;
+          return filledSlotHtml(p, p.i, {
+            meTxt: ' (kamu)',
+            extraCls: 'team-slot',
+            swapBadge: isHost,
+            onclick: isHost ? `hostToggleTeam(${p.i})` : '',
+            title: isHost ? 'Ketuk untuk pindah/tukar tim' : ''
+          });
+        }).join('');
+        return `
      <div class="team-col ${tm.cls}">
        <div class="team-col-hdr">${tm.icon} ${tm.name} <span>(${members.length}/2)</span></div>
        <div class="team-slots">${slots}</div>
      </div>`;
-   }).join('');
-   const myTeam = s.players[s.you] ? s.players[s.you].team : 0;
-   const otherFull = s.players.filter(p => p.team === 1 - myTeam).length >= 2;
-   lobbyListHtml = `
+      }).join('');
+      const myTeam = s.players[s.you] ? s.players[s.you].team : 0;
+      const otherFull = s.players.filter(p => p.team === 1 - myTeam).length >= 2;
+      lobbyListHtml = `
    <div class="team-grid">${colsHtml}</div>
    ${isHost
-       ? '<p class="team-hint">Ketuk pemain untuk pindah/tukar tim</p>'
-       : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
- } else {
-   const visibleSlots = s.players.length > 4 ? 5 : 4;
-   const slots = Array.from({ length: visibleSlots }, (_, i) => {
-     const p = s.players[i];
-     if (!p) return emptySlotHtml;
-     return filledSlotHtml(p, i, {
-       meTxt: ' (you)',
-       extraCls: i === 4 ? 'slot-5' : ''
-     });
-   }).join('');
-   lobbyListHtml = `
+          ? '<p class="team-hint">Ketuk pemain untuk pindah/tukar tim</p>'
+          : `<div class="team-guest-act"><button class="btn sec sm" onclick="send({t:'switchTeam'})" ${otherFull ? 'disabled' : ''}>${otherFull ? TEAMS[1 - myTeam].name + ' Penuh' : 'Pindah ke ' + TEAMS[1 - myTeam].name}</button></div>`}`;
+    } else {
+      const visibleSlots = s.players.length > 4 ? 5 : 4;
+      const slots = Array.from({ length: visibleSlots }, (_, i) => {
+        const p = s.players[i];
+        if (!p) return emptySlotHtml;
+        return filledSlotHtml(p, i, {
+          meTxt: ' (you)',
+          extraCls: i === 4 ? 'slot-5' : ''
+        });
+      }).join('');
+      lobbyListHtml = `
    <div class="solo-box">
      <div class="solo-box-hdr">👤 Pemain <span>(${s.players.length}/${maxP})</span></div>
      <div class="solo-slots">${slots}</div>
    </div>`;
- }
+    }
 
     $('#app').innerHTML = lobbyWrap(`
       <button class="lobby-back-ico" type="button" onclick="backToMenu()" title="Kembali ke Pilih Mode" aria-label="Kembali">
@@ -397,6 +418,7 @@ function render() {
           </svg>
         </button>
       </div>
+      ${s.mode === 'chaos' && typeof chaosLobbySettingHtml === 'function' ? chaosLobbySettingHtml(s) : ''}
       ${lobbyListHtml}
       ${isHost ? `
         <div class="bot-bar">
@@ -416,6 +438,7 @@ function render() {
   const mustDraw = canDraw && noPlayable;
 
   const isTeam = s.mode === 'team';
+  const isChaos = s.mode === 'chaos';
   const isCompact = window.innerHeight <= 460 || window.innerWidth <= 520;
   const opps = [];
   for (let k = 1; k < s.players.length; k++) {
@@ -625,13 +648,13 @@ function render() {
     } else {
       subTitle = `${esc(s.players[s.win].name)} menghabiskan kartu lebih dulu!`;
       const soloData = ranks.map((r, idx) => ({
-     rank: idx + 1,
-     ppIdx: r.idx,
-     label: `${r.isBot ? '🤖 ' : ''}${esc(r.name)}${r.idx === s.you ? ' (Kamu)' : ''}`,
-     cardsTxt: `${r.n} kartu`,
-     extraCls: r.idx === s.you ? 'is-me' : '',
-     isMe: r.idx === s.you
-   }));
+        rank: idx + 1,
+        ppIdx: r.idx,
+        label: `${r.isBot ? '🤖 ' : ''}${esc(r.name)}${r.idx === s.you ? ' (Kamu)' : ''}`,
+        cardsTxt: `${r.n} kartu`,
+        extraCls: r.idx === s.you ? 'is-me' : '',
+        isMe: r.idx === s.you
+      }));
       if (soloData.length === 2) {
         podiumItems = [soloData[1], soloData[0]];
       } else if (soloData.length >= 3) {
@@ -691,7 +714,7 @@ function render() {
     </div>
     <div class="hud-group">
       ${['😂', '😭', '😱', '👏'].map(e => `<button class="icon-btn emote-btn" onclick="send({t:'emote',e:'${e}'})">${e}</button>`).join('')}
-      <button class="icon-btn" onclick="muted=!muted;render()">${muted ? '🔇' : '🔊'}</button>
+      <button class="icon-btn" onclick="muted=!muted;if(typeof setBgmMuted==='function')setBgmMuted(muted);if(muted&&typeof stopRouletteTicks==='function')stopRouletteTicks();render()">${muted ? '🔇' : '🔊'}</button>
     </div>
   </div>
 
@@ -761,12 +784,14 @@ function render() {
       : `<button class="anu-circle-btn ${canAnu ? 'ready' : ''}" onclick="send({t:'anu'})">ANU!</button>`}
     </div>
   </div>
-  ${rankModalHtml}`;
+  ${rankModalHtml}
+  ${isChaos && s.win === null && typeof chaosHudHtml === 'function' ? chaosHudHtml(s) : ''}`;
 
   if (!s.started || s.win !== null) {
     spinPrompted = false;
     removeSpinOverlay();
     removeAllyOverlay();
+    if (typeof resetSkillState === 'function') resetSkillState();
     clearDrawAnim();
     clearPlayAnim();
     prevTopId = null;
@@ -785,11 +810,15 @@ function render() {
       playDrawAnim(justDrawn.slice(0, 6), justDrawn.length);
     }
     if (allyOpen) syncAllyOverlay();
-    if (!s.spinReady) {
-      spinPrompted = false;
-    } else if (s.canSpin && !spinPrompted) {
-      spinPrompted = true;
-      openSpinModal();
+    if (!isChaos) {
+      if (!s.spinReady) {
+        spinPrompted = false;
+      } else if (s.canSpin && !spinPrompted) {
+        spinPrompted = true;
+        openSpinModal();
+      }
+    } else if (typeof syncSkillUi === 'function') {
+      syncSkillUi(s);
     }
   }
 }
@@ -804,6 +833,7 @@ function skipOff() {
 
 function play(id, c) {
   if (!V || V.turn !== V.you || V.win !== null) return;
+  if (V.mode === 'chaos' && typeof isClientFrozen === 'function' && isClientFrozen(V.you)) return;
   const btn = document.querySelector(`.hand-card[data-cid="${id}"]`);
   pendingPlay = { id, rect: btn ? btn.getBoundingClientRect() : null, ts: Date.now() };
   if (c !== 'w') {
@@ -1102,4 +1132,58 @@ function playDiscardAnim(card, actorIdx, isUs, isAlly, startRectOverride, accent
   }, flyMs + 35));
 }
 
+/* === MODAL PENJELASAN MODE PERMAINAN === */
+let modeInfoEscBound = false;
+
+function closeModeInfo() {
+  const el = document.getElementById('mode-info-overlay');
+  if (el) el.remove();
+}
+
+function openModeInfo() {
+  closeModeInfo();
+  if (!modeInfoEscBound) {
+    modeInfoEscBound = true;
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModeInfo();
+    });
+  }
+  const ov = document.createElement('div');
+  ov.id = 'mode-info-overlay';
+  ov.className = 'spin-overlay';
+  ov.onclick = e => { if (e.target === ov) closeModeInfo(); };
+  ov.innerHTML = `
+    <div class="spin-box mode-info-box">
+      <div class="spin-title">Info Mode Permainan</div>
+      <div class="mode-info-list">
+        <div class="mode-info-item solo">
+          <div class="mi-name">SOLO <span>1–5 Pemain</span></div>
+          <p>Main ala UNO! Setelah 10 detik ada <b>1× Spin</b> acak berpeluang <b>JACKPOT</b> 🤩. Tergantung amal perbuatan yaa, well.</p>
+        </div>
+        <div class="mode-info-item team">
+          <div class="mi-name">TEAM <span>2 vs 2</span></div>
+          <p>Main bareng 1 rekan setim melawan 2 lawan. Saatnya uji kekompakan—tim kamu <b>BOT</b> atau <b>GOD</b>?</p>
+        </div>
+        <div class="mode-info-item chaos">
+          <div class="mi-name">CHAOS <span>1–5 • Skill</span></div>
+          <p>Tanpa spin, tapi tiap jeda waktu yang diatur dapat <b>1 skill acak</b> </p>
+          <div class="mi-skills">
+            <div>❄️  — Bekukan 1 lawan pilihan selama 8 detik.</div>
+            <div>⚡  — Setrum dan tukar 1 kartu lawan pilihan.</div>
+            <div>🌪️  — Angin otomatis menangkis skill lawan .</div>
+          </div>
+        </div>
+        <div class="mode-info-item join">
+          <div class="mi-name">JOIN <span>Kode Room</span></div>
+          <p>Dapat undangan dari teman? Masukkan <b>5 huruf/angka</b> kode room lalu langsung gas ikut main di meja!</p>
+        </div>
+      </div>
+      <div class="spin-actions">
+        <button type="button" class="btn red sm" onclick="closeModeInfo()">Tutup</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+}
+
 splash();
+
