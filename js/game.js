@@ -40,6 +40,7 @@ function start() {
   removeSpinOverlay();
   removeAllyOverlay();
   if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetBombHost === 'function') resetBombHost();
   if (typeof resetSkillState === 'function') resetSkillState();
   P = P.filter(p => !p.off);
   if (gameMode === 'team') {
@@ -76,13 +77,23 @@ function start() {
     drawn: null,
     vuln: null,
     win: null,
-    msg: gameMode === 'team' ? 'Tim 2 vs 2 dimulai!' : gameMode === 'chaos' ? 'Mode CHAOS dimulai! (+1 Skill)' : 'Game dimulai',
+    msg: gameMode === 'team'
+      ? 'Tim 2 vs 2 dimulai!'
+      : gameMode === 'chaos'
+        ? (typeof isChaosBomb === 'function' && isChaosBomb()
+          ? `Mode CHAOS: Bom dimulai! (tiap ${typeof bombIntervalSec !== 'undefined' ? bombIntervalSec : 60}d)`
+          : 'Mode CHAOS dimulai! (+1 Skill)')
+        : 'Game dimulai',
     nextId: 200,
     spinReady: false,
     nextSkillAt: 0
   };
-  if (gameMode === 'chaos' && typeof initChaosGame === 'function') {
-    initChaosGame();
+  if (gameMode === 'chaos') {
+    if (typeof isChaosBomb === 'function' && isChaosBomb()) {
+      if (typeof initBombGame === 'function') initBombGame();
+    } else if (typeof initChaosGame === 'function') {
+      initChaosGame();
+    }
   }
   sync();
   if (gameMode !== 'chaos') {
@@ -101,7 +112,12 @@ const nextIdx = s => ((G.turn + G.dir * s) % P.length + P.length) % P.length;
 function advance(s) {
   G.turn = nextIdx(s);
   G.drawn = null;
-  if (gameMode === 'chaos' && typeof skipFrozenTurn === 'function') skipFrozenTurn();
+  if (gameMode === 'chaos') {
+    if (typeof skipFrozenTurn === 'function') skipFrozenTurn();
+    if (typeof isPlayerDizzy === 'function' && isPlayerDizzy(G.turn)) {
+      if (typeof scheduleDizzySkip === 'function') scheduleDizzySkip();
+    }
+  }
 }
 
 function give(i, n) {
@@ -135,6 +151,7 @@ function act(i, m) {
     return;
   }
   if (gameMode === 'chaos' && typeof isPlayerFrozen === 'function' && isPlayerFrozen(i)) return;
+  if (gameMode === 'chaos' && typeof isPlayerDizzy === 'function' && isPlayerDizzy(i)) return;
   if (m.t === 'anu') {
     if (p.hand.length > 2) return;
     p.said = true;
@@ -187,6 +204,7 @@ function act(i, m) {
     G.msg = p.name + ' buang ' + c.v + ' ' + COL[G.color].name;
     if (!p.hand.length) {
       G.win = i;
+      if (typeof resetBombHost === 'function') resetBombHost();
       return sync();
     }
     if (p.hand.length === 1) {
@@ -205,6 +223,7 @@ function act(i, m) {
       step = 2;
     }
     advance(step);
+    if (G.win === null && typeof passBombOnPlay === 'function') passBombOnPlay(i);
   } else if (m.t === 'draw' && G.drawn === null) {
     give(i, 1);
     const c = p.hand[p.hand.length - 1];
@@ -224,18 +243,19 @@ function scheduleBot() {
   clearTimeout(catchTimer);
   if (!isHost || !G || G.win !== null) return;
   const frozenFn = (typeof isPlayerFrozen === 'function') ? isPlayerFrozen : () => false;
+  const dizzyFn = (typeof isPlayerDizzy === 'function') ? isPlayerDizzy : () => false;
   if (G.vuln !== null) {
-    const catcher = P.findIndex((p, idx) => p.isBot && idx !== G.vuln && !sameTeam(G.vuln, idx) && !frozenFn(idx));
+    const catcher = P.findIndex((p, idx) => p.isBot && idx !== G.vuln && !sameTeam(G.vuln, idx) && !frozenFn(idx) && !dizzyFn(idx));
     if (catcher !== -1) {
       catchTimer = setTimeout(() => {
-        if (G && G.win === null && G.vuln !== null && G.vuln !== catcher && !frozenFn(catcher)) {
+        if (G && G.win === null && G.vuln !== null && G.vuln !== catcher && !frozenFn(catcher) && !dizzyFn(catcher)) {
           act(catcher, { t: 'catch' });
         }
       }, 2000);
     }
   }
   const cur = P[G.turn];
-  if (cur && cur.isBot && !frozenFn(G.turn)) {
+  if (cur && cur.isBot && !frozenFn(G.turn) && !dizzyFn(G.turn)) {
     botTimer = setTimeout(() => runBot(G.turn), G.drawn !== null ? 850 : 1200);
   }
 }
@@ -247,6 +267,10 @@ function runBot(idx) {
   if (gameMode === 'chaos' && typeof isPlayerFrozen === 'function' && isPlayerFrozen(idx)) {
     skipFrozenTurn();
     return sync();
+  }
+  if (typeof isPlayerDizzy === 'function' && isPlayerDizzy(idx)) {
+    if (typeof scheduleDizzySkip === 'function') scheduleDizzySkip();
+    return;
   }
   if (gameMode === 'chaos' && typeof maybeBotUseSkill === 'function' && maybeBotUseSkill(idx)) {
     return;
@@ -290,12 +314,16 @@ function buildRanks() {
 }
 
 function view(i) {
+  const isBomb = gameMode === 'chaos' && typeof isChaosBomb === 'function' && isChaosBomb();
   const v = {
     t: 'state',
     mode: gameMode,
     code,
     you: i,
+    chaosSub: gameMode === 'chaos' ? (typeof chaosSub !== 'undefined' ? chaosSub : 'skill') : '',
     chaosDropSec: gameMode === 'chaos' ? (typeof chaosDropSec !== 'undefined' ? chaosDropSec : 60) : 0,
+    bombIntervalSec: (gameMode === 'chaos' && typeof bombIntervalSec !== 'undefined') ? bombIntervalSec : 60,
+    bomb: (gameMode === 'chaos' && typeof getBombView === 'function') ? getBombView() : null,
     players: P.map((p, idx) => {
       const info = {
         name: p.name,
@@ -325,14 +353,14 @@ function view(i) {
       msg: G.msg,
       spinReady: G.spinReady,
       canSpin: !!(G.spinReady && !P[i].spinUsed && !P[i].isBot),
-      skills: gameMode === 'chaos' && P[i].skills ? { ...P[i].skills } : null,
+      skills: gameMode === 'chaos' && !isBomb && P[i].skills ? { ...P[i].skills } : null,
       maxSkills: typeof MAX_SKILLS !== 'undefined' ? MAX_SKILLS : 10,
-      skillDropMs: gameMode === 'chaos' && G.nextSkillAt ? Math.max(0, G.nextSkillAt - Date.now()) : 0,
-      frozenList: gameMode === 'chaos' ? P.map(p => (p.frozenUntil && p.frozenUntil > Date.now()) ? p.frozenUntil - Date.now() : 0) : null,
+      skillDropMs: gameMode === 'chaos' && !isBomb && G.nextSkillAt ? Math.max(0, G.nextSkillAt - Date.now()) : 0,
+      frozenList: gameMode === 'chaos' && !isBomb ? P.map(p => (p.frozenUntil && p.frozenUntil > Date.now()) ? p.frozenUntil - Date.now() : 0) : null,
       ranks: G.win !== null ? buildRanks() : null,
       hand: P[i].hand.map(c => ({
         ...c,
-        ok: G.turn === i && canPlay(c, P[i].hand) && (G.drawn === null || G.drawn === c.id)
+        ok: G.turn === i && !(typeof isPlayerDizzy === 'function' && isPlayerDizzy(i)) && canPlay(c, P[i].hand) && (G.drawn === null || G.drawn === c.id)
       }))
     });
   }

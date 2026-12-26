@@ -70,6 +70,7 @@ function fail(msg, toJoin = false) {
   removeSpinOverlay();
   removeAllyOverlay();
   if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetBombHost === 'function') resetBombHost();
   if (typeof resetSkillState === 'function') resetSkillState();
   if (mq) {
     try { mq.end(true); } catch (e) { }

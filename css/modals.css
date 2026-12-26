@@ -1270,3 +1270,535 @@
   .zap-mid-btn { font-size: 13px; padding: 5px 22px; }
   .zap-rand-btn { font-size: 10.5px; padding: 3px 11px; }
 }
+
+/* === SUB-MODE CHAOS PICKER (SKILL / BOM / ROULETTE) === */
+.chaos-sub-box {
+  width: min(92vw, 430px) !important;
+  padding: 18px 16px 14px !important;
+}
+
+.chaos-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.chaos-sub-card {
+  position: relative;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  aspect-ratio: 1 / 1.05;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  color: #fffffe;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .45);
+  transition: transform .13s, filter .13s, border-color .13s;
+}
+
+.chaos-sub-card.skill {
+  background: linear-gradient(160deg, #581c87, #2e1065);
+  border-color: #c084fc;
+}
+
+.chaos-sub-card.bomb {
+  background: linear-gradient(160deg, #9a3412, #450a0a);
+  border-color: #fb923c;
+}
+
+.chaos-sub-card.roulette {
+  background: linear-gradient(160deg, #1f2937, #111827);
+  border-color: rgba(148, 163, 184, .35);
+  opacity: .56;
+  cursor: not-allowed;
+}
+
+.chaos-sub-card:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.03);
+  filter: brightness(1.12);
+}
+
+.chaos-sub-card:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+.cs-ico {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.cs-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+
+.cs-desc {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, .82);
+  text-align: center;
+}
+
+.cs-badge-soon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(255, 224, 51, .92);
+  color: #241200;
+  letter-spacing: .3px;
+}
+
+/* === PENGATURAN LOBBY BOM === */
+.chaos-drop-setting.is-bomb {
+  background: rgba(124, 45, 18, .38);
+  border-color: rgba(251, 146, 60, .65);
+}
+
+.cds-btn.bomb {
+  background: linear-gradient(180deg, #f97316, #b91c1c);
+  box-shadow: 0 2px 0 #450a0a;
+}
+
+/* === TIMER BOM TENGAH LAYAR (TIPIS & JELAS) === */
+.bomb-hud-bar {
+  position: fixed;
+  left: 50%;
+  top: 30%; /* Geser ke 63% kalau mau di bawah kartu tengah, atau 50% kalau persis tengah */
+  transform: translateX(-50%);
+  z-index: 45;
+  min-width: 118px;
+  padding: 3px 11px 5px;
+  border-radius: 999px;
+  background: rgba(24, 7, 9, .86);
+  border: 1.5px solid #fb923c;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 12px rgba(249, 115, 22, .35);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  transition: border-color .2s, opacity .2s;
+}
+
+.bomb-hud-bar.is-cooldown {
+  min-width: 78px;
+  padding: 2px 10px 3px;
+  border-color: rgba(255, 255, 255, .28);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .4);
+  opacity: .72;
+}
+
+.bomb-hud-bar.is-urgent {
+  border-color: #ff4d4d;
+  background: rgba(69, 10, 10, .94);
+  box-shadow: 0 0 20px rgba(239, 68, 68, .9), 0 4px 14px rgba(0, 0, 0, .6);
+  animation: bombBarPulse .45s ease-in-out infinite alternate;
+}
+
+@keyframes bombBarPulse {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.06); }
+}
+
+.bhb-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff7ed;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bomb-hud-bar.is-cooldown .bhb-txt {
+  color: rgba(255, 255, 255, .82);
+  font-size: 10.5px;
+}
+
+.bhb-ico {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.bhb-fuse {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .14);
+  overflow: hidden;
+}
+
+.bomb-hud-bar.is-cooldown .bhb-fuse {
+  display: none;
+}
+
+.bhb-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #facc15, #f97316, #ef4444);
+  transition: width .14s linear;
+}
+
+/* === BADGE BOM & EFEK PUSING DI AVATAR === */
+.avatar-card.has-bomb {
+  box-shadow: 0 0 0 2.5px #fb923c, 0 0 18px rgba(249, 115, 22, .85) !important;
+}
+
+.avatar-card.has-bomb.bomb-urgent {
+  box-shadow: 0 0 0 3px #ff4d4d, 0 0 24px rgba(239, 68, 68, 1) !important;
+}
+
+.bomb-av-badge {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f97316, #b91c1c);
+  border: 2px solid #fff7ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  z-index: 42;
+  pointer-events: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .55);
+}
+
+.bomb-av-badge.is-urgent {
+  animation: bombBadgeBeat .35s ease-in-out infinite alternate;
+}
+
+@keyframes bombBadgeBeat {
+  from { transform: scale(1) rotate(-8deg); }
+  to { transform: scale(1.22) rotate(8deg); }
+}
+
+.avatar-card.is-dizzy {
+  animation: dizzyWobble .55s ease-in-out infinite;
+  filter: saturate(.75) contrast(1.06);
+}
+
+@keyframes dizzyWobble {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.dizzy-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(88, 28, 135, .52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  z-index: 43;
+  pointer-events: none;
+}
+
+.dizzy-stars {
+  font-size: 20px;
+  line-height: 1;
+  animation: starSpin 1.1s linear infinite;
+}
+
+@keyframes starSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.dizzy-sec {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fde047;
+  text-shadow: 0 1px 4px #000;
+  line-height: 1;
+}
+
+/* === BANNER LEDAKAN & GETAR LAYAR === */
+.bomb-shake {
+  animation: bombScreenShake .5s ease;
+}
+
+@keyframes bombScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(7px, -5px); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(6px, 4px); }
+  75% { transform: translate(-3px, 2px); }
+}
+
+.bomb-boom-banner {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 980;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #991b1b, #ea580c, #991b1b);
+  border: 2px solid #fde047;
+  color: #fffbeb;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 0 32px rgba(249, 115, 22, .85), 0 8px 20px rgba(0, 0, 0, .6);
+  animation: boomPop 2.3s ease forwards;
+}
+
+.bomb-boom-banner b {
+  color: #fde047;
+}
+
+@keyframes boomPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(.96); }
+}
+
+/* === HP LANDSCAPE PENDEK === */
+@media (max-height: 460px) {
+  .chaos-sub-box { width: min(88vw, 390px) !important; padding: 12px !important; }
+  .chaos-sub-grid { gap: 8px; margin: 8px 0 10px; }
+  .cs-ico { font-size: 22px; }
+  .cs-name { font-size: 12px; }
+  .cs-desc { font-size: 8.5px; }
+  .bomb-hud-bar { top: 27%; min-width: 100px; padding: 2px 9px 4px; }
+  .bhb-top { font-size: 10.5px; }
+  .bomb-av-badge { width: 20px; height: 20px; font-size: 10.5px; top: -8px; left: -8px; }
+  .bomb-boom-banner { font-size: 11.5px; padding: 6px 14px; }
+}
+
+/* === FULL PP BOMB STICKER (SEKOTAK PROFIL) === */
+.avatar-card.bomb-holder .av-pic {
+  position: relative;
+  overflow: hidden;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(255, 224, 51, .75), 0 0 16px rgba(239, 68, 68, .92) !important;
+  animation: bombBoxPulse .9s ease-in-out infinite;
+}
+
+.avatar-card.bomb-holder.bomb-urgent .av-pic {
+  animation: bombBoxUrgent .22s linear infinite;
+}
+
+.pp-bomb-sticker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: radial-gradient(circle at 50% 55%, rgba(239, 68, 68, .48) 0%, rgba(15, 15, 25, .68) 100%);
+}
+
+.pp-bomb-sticker svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+}
+
+.pp-bomb-sticker.bomb-pop svg {
+  animation: bombStickerPop .34s cubic-bezier(.18, .95, .3, 1.25);
+}
+
+.pp-bomb-sticker .bs-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bombSparkFlicker .18s ease-in-out infinite alternate;
+}
+
+.bomb-fly-sticker {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6));
+  will-change: transform, opacity;
+}
+
+@keyframes bombBoxPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 224, 51, .7), 0 0 12px rgba(239, 68, 68, .85); }
+  50% { box-shadow: 0 0 0 2.5px rgba(255, 224, 51, .95), 0 0 22px rgba(239, 68, 68, 1); }
+}
+
+@keyframes bombBoxUrgent {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-2px, 1px) rotate(-2deg); }
+  75% { transform: translate(2px, -1px) rotate(2deg); }
+}
+
+@keyframes bombStickerPop {
+  0% { transform: scale(.25) rotate(-20deg); opacity: .2; }
+  65% { transform: scale(1.14) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes bombSparkFlicker {
+  from { transform: scale(.86) rotate(-8deg); opacity: .9; }
+  to { transform: scale(1.22) rotate(12deg); opacity: 1; }
+}
+
+/* === ANIMASI LEDAKAN DI SEKITAR PP KORBAN === */
+.bomb-pp-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pp-boom-burst {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pb-flash {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 35%, rgba(249, 115, 22, .65) 62%, transparent 76%);
+  animation: pbFlashFade .38s ease-out forwards;
+}
+
+.pb-star {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  filter: drop-shadow(0 0 12px rgba(249, 115, 22, .95));
+  transform-origin: center;
+  animation: pbBurstPop .62s cubic-bezier(.16, .95, .3, 1.15) forwards;
+}
+
+.pb-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  border: 4px solid #fef08a;
+  box-shadow: 0 0 16px rgba(249, 115, 22, .9), inset 0 0 10px rgba(255, 255, 255, .7);
+  transform: translate(-50%, -50%) scale(.35);
+  animation: pbRingExpand .56s cubic-bezier(.12, .85, .3, 1) forwards;
+}
+
+.pb-ring.r2 {
+  border-width: 2.5px;
+  border-color: #fb923c;
+  animation-delay: .07s;
+  animation-duration: .64s;
+}
+
+.pb-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffffff, #fde047, #f97316);
+  box-shadow: 0 0 8px rgba(253, 224, 71, .95);
+  transform: translate(-50%, -50%) rotate(var(--rot)) translateX(0);
+  animation: pbSparkFly .58s cubic-bezier(.12, .82, .28, 1) forwards;
+}
+
+.pb-smoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sz, 28px);
+  height: var(--sz, 28px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #64748b 0%, #334155 58%, #0f172a 100%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.4);
+  animation: pbSmokeDrift .88s ease-out var(--d, 0s) forwards;
+}
+
+.avatar-card.bomb-exploded .av-pic {
+  animation: pbCardRecoil .48s ease !important;
+}
+
+@keyframes pbFlashFade {
+  0% { transform: scale(.3); opacity: 1; }
+  35% { transform: scale(1.25); opacity: .95; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes pbBurstPop {
+  0% { transform: scale(.15) rotate(-18deg); opacity: 0; }
+  22% { transform: scale(1.38) rotate(6deg); opacity: 1; }
+  55% { transform: scale(1.22) rotate(12deg); opacity: .95; }
+  100% { transform: scale(1.5) rotate(18deg); opacity: 0; }
+}
+
+@keyframes pbRingExpand {
+  0% { transform: translate(-50%, -50%) scale(.35); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.45); opacity: 0; }
+}
+
+@keyframes pbSparkFly {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--rot)) translateX(4px) scaleX(.7);
+    opacity: 1;
+  }
+  70% { opacity: 1; }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--rot)) translateX(var(--dist)) scaleX(.25);
+    opacity: 0;
+  }
+}
+
+@keyframes pbSmokeDrift {
+  0% {
+    transform: translate(-50%, -50%) scale(.35);
+    opacity: 0;
+  }
+  20% { opacity: .82; }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes pbCardRecoil {
+  0% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  16% { transform: scale(1.14) rotate(-6deg); filter: brightness(2.2) contrast(1.1); box-shadow: 0 0 28px #fef08a; }
+  36% { transform: scale(.92) rotate(5deg); filter: brightness(.55) saturate(.4); }
+  58% { transform: scale(1.05) rotate(-3deg); filter: brightness(.85); }
+  100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+}
+
+@media (max-height: 460px) {
+  .pb-spark { width: 8px; height: 3px; }
+  .pb-ring { border-width: 3px; }
+}

@@ -165,7 +165,7 @@ function openMode(msg = '') {
           </div>
         </button>
 
-        <button class="hub-card chaos" type="button" onclick="create('chaos')">
+        <button class="hub-card chaos" type="button" onclick="typeof openChaosSubPicker==='function'?openChaosSubPicker():create('chaos')">
        <div class="hub-card-inner">
          <div class="hub-card-oval"></div>
          <div class="hub-card-art">${chaosFan}</div>
@@ -268,6 +268,7 @@ function backToMenu() {
   removeAllyOverlay();
   removeProfileModal();
   if (typeof resetSkillHost === 'function') resetSkillHost();
+  if (typeof resetBombHost === 'function') resetBombHost();
   if (typeof resetSkillState === 'function') resetSkillState();
   clearDrawAnim();
   clearPlayAnim();
@@ -785,13 +786,16 @@ function render() {
     </div>
   </div>
   ${rankModalHtml}
-  ${isChaos && s.win === null && typeof chaosHudHtml === 'function' ? chaosHudHtml(s) : ''}`;
+  ${isChaos && s.win === null && typeof chaosHudHtml === 'function' ? chaosHudHtml(s) : ''}
+  ${isChaos && s.chaosSub === 'bomb' && s.win === null && typeof bombHudHtml === 'function' ? bombHudHtml(s) : ''}`;
 
   if (!s.started || s.win !== null) {
     spinPrompted = false;
     removeSpinOverlay();
     removeAllyOverlay();
     if (typeof resetSkillState === 'function') resetSkillState();
+    if (typeof resetBombHost === 'function') resetBombHost();
+    if (typeof resetBombSticker === 'function') resetBombSticker();
     clearDrawAnim();
     clearPlayAnim();
     prevTopId = null;
@@ -817,6 +821,9 @@ function render() {
         spinPrompted = true;
         openSpinModal();
       }
+    } else if (s.chaosSub === 'bomb' && typeof syncBombUi === 'function') {
+      syncBombUi(s);
+      if (typeof applyFullBombSticker === 'function') applyFullBombSticker(s);
     } else if (typeof syncSkillUi === 'function') {
       syncSkillUi(s);
     }
@@ -834,6 +841,7 @@ function skipOff() {
 function play(id, c) {
   if (!V || V.turn !== V.you || V.win !== null) return;
   if (V.mode === 'chaos' && typeof isClientFrozen === 'function' && isClientFrozen(V.you)) return;
+  if (V.mode === 'chaos' && V.chaosSub === 'bomb' && typeof isClientDizzy === 'function' && isClientDizzy(V.you)) return;
   const btn = document.querySelector(`.hand-card[data-cid="${id}"]`);
   pendingPlay = { id, rect: btn ? btn.getBoundingClientRect() : null, ts: Date.now() };
   if (c !== 'w') {
@@ -1185,5 +1193,215 @@ function openModeInfo() {
   document.body.appendChild(ov);
 }
 
-splash();
+/* === FULL PP BOMB STICKER (OTOMATIS IKUT GILIRAN / s.turn) === */
+let lastBombSeat = null;
+let lastBombExplodeFxSeq = null;
 
+function bombStickerSvg() {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g>
+      <circle cx="44" cy="59" r="27" fill="#ffffff" stroke="#ffffff" stroke-width="11"/>
+      <rect x="-9.5" y="-6.5" width="19" height="12" rx="3" fill="#ffffff" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" transform="translate(59 38) rotate(36)"/>
+      <path d="M62.5,33 C67,22 73,17 80,22" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+      <polygon points="91,22 83.5,25.5 80,33 76.5,25.5 69,22 76.5,18.5 80,11 83.5,18.5" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+    </g>
+    <path d="M62.5,33 C67,22 73,17 80,22" fill="none" stroke="#7c5126" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M62.5,33 C67,22 73,17 80,22" fill="none" stroke="#d9a05b" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+    <rect x="-9.5" y="-6.5" width="19" height="12" rx="3" fill="#475569" stroke="#111118" stroke-width="2.4" stroke-linejoin="round" transform="translate(59 38) rotate(36)"/>
+    <rect x="-6.5" y="-4" width="6" height="6" rx="1.5" fill="#94a3b8" opacity=".6" transform="translate(59 38) rotate(36)"/>
+    <circle cx="44" cy="59" r="27" fill="#1a1b24" stroke="#111118" stroke-width="2.8"/>
+    <circle cx="40" cy="54" r="20" fill="#2c2e3d"/>
+    <ellipse cx="33" cy="47" rx="8.5" ry="4.8" transform="rotate(-38 33 47)" fill="#ffffff" opacity=".34"/>
+    <circle cx="28" cy="57" r="2.6" fill="#ffffff" opacity=".24"/>
+    <path d="M55,79 A23,23 0 0,0 67,59" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+    <g class="bs-spark">
+      <polygon points="91,22 83.5,25.5 80,33 76.5,25.5 69,22 76.5,18.5 80,11 83.5,18.5" fill="#ff4500"/>
+      <polygon points="86.5,22 82,24 80,28.5 78,24 73.5,22 78,20 80,15.5 82,20" fill="#ffe033"/>
+      <circle cx="80" cy="22" r="2.4" fill="#ffffff"/>
+    </g>
+  </svg>`;
+}
+
+function resetBombSticker() {
+  lastBombSeat = null;
+  document.querySelectorAll('.pp-bomb-sticker, .bomb-fly-sticker').forEach(el => el.remove());
+  document.querySelectorAll('.avatar-card.bomb-holder').forEach(el => el.classList.remove('bomb-holder', 'bomb-urgent'));
+  lastBombExplodeFxSeq = null;
+  const fxLayer = document.getElementById('bomb-pp-fx-layer');
+  if (fxLayer) fxLayer.remove();
+}
+
+function flyBombSticker(fromSeat, toSeat) {
+  const fromPic = document.querySelector(`.avatar-card[data-seat="${fromSeat}"] .av-pic`);
+  const toPic = document.querySelector(`.avatar-card[data-seat="${toSeat}"] .av-pic`);
+  if (!fromPic || !toPic) return;
+  const fRect = fromPic.getBoundingClientRect();
+  const tRect = toPic.getBoundingClientRect();
+  if (!fRect.width || !tRect.width) return;
+
+  const size = Math.max(40, Math.min(62, tRect.width));
+  const startX = fRect.left + fRect.width / 2 - size / 2;
+  const startY = fRect.top + fRect.height / 2 - size / 2;
+  const endX = tRect.left + tRect.width / 2 - size / 2;
+  const endY = tRect.top + tRect.height / 2 - size / 2;
+
+  const fly = document.createElement('div');
+  fly.className = 'bomb-fly-sticker';
+  fly.style.width = size + 'px';
+  fly.style.height = size + 'px';
+  fly.style.left = '0px';
+  fly.style.top = '0px';
+  fly.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1) rotate(-10deg)`;
+  fly.innerHTML = bombStickerSvg();
+  document.body.appendChild(fly);
+  void fly.offsetWidth;
+
+  fly.style.transition = 'transform 300ms cubic-bezier(.2, .9, .3, 1.1), opacity 120ms ease 220ms';
+  fly.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(1.08) rotate(12deg)`;
+  fly.style.opacity = '0';
+  setTimeout(() => fly.remove(), 360);
+}
+
+function clearBombStickerOnly() {
+  lastBombSeat = null;
+  document.querySelectorAll('.pp-bomb-sticker, .bomb-fly-sticker').forEach(el => el.remove());
+  document.querySelectorAll('.avatar-card.bomb-holder').forEach(el => el.classList.remove('bomb-holder', 'bomb-urgent'));
+}
+
+function applyFullBombSticker(s) {
+  if (!s || !s.started || s.win !== null || s.mode !== 'chaos' || s.chaosSub !== 'bomb') {
+    resetBombSticker();
+    return;
+  }
+
+  // 1. Cek ledakan dulu sebelum status bom jadi nonaktif
+  const b = s.bomb;
+  if (b && typeof b.explodeSeq === 'number' && typeof lastBombExplodeFxSeq !== 'undefined') {
+    if (lastBombExplodeFxSeq === null) {
+      lastBombExplodeFxSeq = b.explodeSeq;
+    } else if (b.explodeSeq > lastBombExplodeFxSeq) {
+      lastBombExplodeFxSeq = b.explodeSeq;
+      if (typeof findBombVictimSeat === 'function' && typeof playAvatarBoomFx === 'function') {
+        const vIdx = findBombVictimSeat(s, b);
+        if (vIdx >= 0) playAvatarBoomFx(vIdx);
+      }
+    }
+  }
+
+  // 2. Selama bom belum muncul (masih jeda), sembunyikan stiker PP saja tanpa memotong FX ledakan
+  if (!b || !b.active) {
+    clearBombStickerOnly();
+    return;
+  }
+
+  // 3. Bom aktif -> tempel stiker di PP pemain yang lagi giliran
+  const holder = s.turn;
+  const oldSeat = lastBombSeat;
+  document.querySelectorAll('.avatar-card.bomb-holder').forEach(el => el.classList.remove('bomb-holder', 'bomb-urgent'));
+  document.querySelectorAll('.pp-bomb-sticker').forEach(el => el.remove());
+
+  const card = document.querySelector(`.avatar-card[data-seat="${holder}"]`);
+  if (!card) return;
+  const pic = card.querySelector('.av-pic');
+  if (!pic) return;
+
+  card.classList.add('bomb-holder');
+  const sticker = document.createElement('div');
+  sticker.className = 'pp-bomb-sticker' + (oldSeat !== holder ? ' bomb-pop' : '');
+  sticker.innerHTML = bombStickerSvg();
+  pic.appendChild(sticker);
+
+  if (oldSeat !== null && oldSeat !== holder) {
+    flyBombSticker(oldSeat, holder);
+  }
+  lastBombSeat = holder;
+}
+
+function findBombVictimSeat(s, b) {
+  if (b && typeof b.lastVictimIdx === 'number' && b.lastVictimIdx >= 0) return b.lastVictimIdx;
+  if (b && Array.isArray(b.stunList)) {
+    let bestIdx = -1, bestMs = 0;
+    b.stunList.forEach((ms, i) => {
+      if (ms > bestMs) { bestMs = ms; bestIdx = i; }
+    });
+    if (bestIdx >= 0) return bestIdx;
+  }
+  if (b && b.lastVictimName && Array.isArray(s.players)) {
+    const byName = s.players.findIndex(p => p && p.name === b.lastVictimName);
+    if (byName >= 0) return byName;
+  }
+  return lastBombSeat !== null ? lastBombSeat : s.turn;
+}
+
+function playAvatarBoomFx(seatIdx) {
+  const av = document.querySelector(`.avatar-card[data-seat="${seatIdx}"]`);
+  const target = (av && av.querySelector('.av-pic')) || av;
+  if (!target) return;
+  const r = target.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+
+  if (av) {
+    av.classList.remove('bomb-exploded');
+    void av.offsetWidth;
+    av.classList.add('bomb-exploded');
+    setTimeout(() => av.classList.remove('bomb-exploded'), 500);
+  }
+
+  let layer = document.getElementById('bomb-pp-fx-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'bomb-pp-fx-layer';
+    layer.className = 'bomb-pp-fx-layer';
+    document.body.appendChild(layer);
+  }
+
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const size = Math.max(70, Math.round(Math.max(r.width, r.height) * 1.4));
+
+  const burstPts = '50,2 56.5,25.8 72,11.9 68.4,31.6 90.7,26.5 74.1,43.5 95,50 74.1,56.5 89.8,73 68.4,68.4 72,88.1 56.5,74.1 50,97 43.5,74.1 28.5,87.2 31.6,68.4 9.3,73.5 25.9,56.5 4,50 25.9,43.5 11,27.5 31.6,31.6 28,11.9 43.5,25.9';
+  const sparks = Array.from({ length: 12 }, (_, i) => {
+    const rot = i * 30 + (Math.random() * 14 - 7);
+    const dist = Math.round(size * (0.62 + Math.random() * 0.42));
+    return `<span class="pb-spark" style="--rot:${rot.toFixed(1)}deg;--dist:${dist}px"></span>`;
+  }).join('');
+
+  const smokeCount = 6;
+  const smokes = Array.from({ length: smokeCount }, (_, i) => {
+    const ang = (i * (360 / smokeCount) + Math.random() * 24 - 12) * Math.PI / 180;
+    const rad = size * (0.38 + Math.random() * 0.24);
+    const tx = Math.round(Math.cos(ang) * rad);
+    const ty = Math.round(Math.sin(ang) * rad - size * 0.14);
+    const sz = Math.round(size * (0.28 + Math.random() * 0.14));
+    const d = (i * 0.03).toFixed(2);
+    return `<span class="pb-smoke" style="--tx:${tx}px;--ty:${ty}px;--sz:${sz}px;--d:${d}s"></span>`;
+  }).join('');
+
+  const burst = document.createElement('div');
+  burst.className = 'pp-boom-burst';
+  burst.style.left = `${cx}px`;
+  burst.style.top = `${cy}px`;
+  burst.style.width = `${size}px`;
+  burst.style.height = `${size}px`;
+  burst.innerHTML = `
+    ${smokes}
+    <div class="pb-flash"></div>
+    <div class="pb-ring"></div>
+    <div class="pb-ring r2"></div>
+    <svg class="pb-star" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="${burstPts}" fill="#dc2626" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="${burstPts}" fill="#f97316" transform="translate(50 50) scale(.76) rotate(14) translate(-50 -50)"/>
+      <polygon points="${burstPts}" fill="#fef08a" transform="translate(50 50) scale(.46) rotate(28) translate(-50 -50)"/>
+      <circle cx="50" cy="50" r="11" fill="#ffffff"/>
+    </svg>
+    ${sparks}
+  `;
+
+  layer.appendChild(burst);
+  setTimeout(() => {
+    burst.remove();
+    if (layer && !layer.children.length) layer.remove();
+  }, 960);
+}
+
+splash();

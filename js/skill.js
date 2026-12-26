@@ -29,12 +29,14 @@ function totalSkills(p) {
 
 /* --- HOST LOGIC --- */
 function resetSkillHost() {
+  if (typeof resetBombHost === 'function') resetBombHost();
   if (skillDropTimer) { clearTimeout(skillDropTimer); skillDropTimer = null; }
   Object.values(skillFreezeTimers).forEach(t => clearTimeout(t));
   skillFreezeTimers = {};
 }
 
 function initChaosGame() {
+  if (typeof isChaosBomb === 'function' && isChaosBomb()) return;
   resetSkillHost();
   P.forEach(p => {
     p.skills = { ice: 0, zap: 0, wind: 0 };
@@ -66,6 +68,7 @@ function grantRandomSkills(count, notify = true) {
 }
 
 function scheduleSkillDrop() {
+  if (typeof isChaosBomb === 'function' && isChaosBomb()) return;
   if (skillDropTimer) clearTimeout(skillDropTimer);
   if (!isHost || !G || G.win !== null || gameMode !== 'chaos') return;
   skillDropTimer = setTimeout(() => {
@@ -78,7 +81,7 @@ function scheduleSkillDrop() {
 }
 
 function isPlayerFrozen(idx) {
-  return !!(gameMode === 'chaos' && P[idx] && P[idx].frozenUntil && P[idx].frozenUntil > Date.now());
+  if (typeof isChaosBomb === 'function' && isChaosBomb()) return false;
 }
 
 function skipFrozenTurn() {
@@ -121,6 +124,7 @@ function broadcastSkillFx(fx) {
 }
 
 function handleSkillAct(i, m) {
+  if (typeof isChaosBomb === 'function' && isChaosBomb()) return;
   if (gameMode !== 'chaos' || !G || G.win !== null) return;
   const p = P[i];
   if (!p || !p.skills) return;
@@ -222,6 +226,7 @@ function handleSkillAct(i, m) {
 }
 
 function maybeBotUseSkill(idx) {
+  if (typeof isChaosBomb === 'function' && isChaosBomb()) return false;
   if (gameMode !== 'chaos' || !G || G.win !== null) return false;
   const b = P[idx];
   if (!b || !b.isBot || !b.skills || isPlayerFrozen(idx)) return false;
@@ -325,6 +330,7 @@ function positionSkillBar() {
 }
 
 function chaosHudHtml(s) {
+  if (s && s.chaosSub === 'bomb') return '';
   const sk = s.skills || { ice: 0, zap: 0, wind: 0 };
   const meFrozen = !!(s.frozenList && s.frozenList[s.you] > 0);
   return `
@@ -344,6 +350,7 @@ function chaosHudHtml(s) {
 }
 
 function syncSkillUi(s) {
+  if (s && s.chaosSub === 'bomb') return;
   if (!s || s.mode !== 'chaos' || !s.started || s.win !== null) return;
   const now = Date.now();
   skillDropEndAt = now + (s.skillDropMs || 0);
@@ -821,6 +828,7 @@ function setChaosDrop(sec) {
 }
 
 function chaosLobbySettingHtml(s) {
+  if (s && s.chaosSub === 'bomb' && typeof chaosLobbyBombHtml === 'function') return chaosLobbyBombHtml(s);
   const sec = s.chaosDropSec || chaosDropSec || 60;
   if (isHost) {
     return `
